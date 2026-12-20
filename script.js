@@ -8,10 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const modeloCelularInput = document.getElementById('modeloCelular');
     const precoCelularInput = document.getElementById('precoCelular');
     const entradaInput = document.getElementById('entrada');
-    const valorRestanteInput = document.getElementById('valorRestante');
-    const campoValorRestante = document.getElementById('campoValorRestante');
-    const linhaEntradaRestante = document.getElementById('linhaEntradaRestante');
-    const resumoEntradaRestante = document.getElementById('resumoEntradaRestante');
     const taxaMesInput = document.getElementById('taxaMes');
     const numeroParcelasInput = document.getElementById('numeroParcelas');
     const calcularBtn = document.getElementById('calcularBtn');
@@ -72,13 +68,26 @@ document.addEventListener('DOMContentLoaded', () => {
     let entradaManualMaior = false;
 
     /** Limite de preço do aparelho aplicado somente na aba Apple */
-    const LIMITE_PRECO_APPLE = 4000;
+    const LIMITE_PRECO_APPLE = 6000;
+
+    /** Taxas mensais fixas por plataforma (em % ao mês) */
+    const TAXA_MENSAL_ANDROID = 11.5;
+    const TAXA_MENSAL_APPLE = 11.5;
+
+    /** Opções de prazo (texto exibido e quantidade de parcelas usada no cálculo) */
+    const PRAZOS_ANDROID = [
+        { valor: 12, label: '6 meses' },
+        { valor: 18, label: '9 meses' },
+        { valor: 24, label: '12 meses' }
+    ];
+    const PRAZOS_APPLE = [
+        { valor: 12, label: '6 meses' },
+        { valor: 18, label: '9 meses' },
+        { valor: 24, label: '12 meses' }
+    ];
 
     /** Controla o aviso de limite de preço para não repetir a cada tecla */
     let avisoLimitePrecoExibido = false;
-
-    /** Último valor de Valor Restante já refletido no campo Entrada */
-    let restanteAnterior = 0;
 
     /** Senha de acesso à área de cadastro de modelos (atenção: visível em código de front-end) */
     const ADMIN_SENHA = '#Ark343390';
@@ -111,15 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (entradaInput) {
             entradaInput.value = '';
         }
-        if (valorRestanteInput) {
-            valorRestanteInput.value = '';
-        }
-        restanteAnterior = 0;
         avisoLimitePrecoExibido = false;
-        if (resumoEntradaRestante) {
-            resumoEntradaRestante.classList.add('hidden');
-            resumoEntradaRestante.textContent = '';
-        }
         if (numeroParcelasInput) {
             numeroParcelasInput.selectedIndex = 0;
         }
@@ -145,6 +146,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Atualiza as opções de parcelas conforme a plataforma selecionada
+     */
+    function atualizarOpcoesParcelas() {
+        if (!numeroParcelasInput) return;
+        const prazos = plataformaSelecionada === 'Apple' ? PRAZOS_APPLE : PRAZOS_ANDROID;
+        numeroParcelasInput.innerHTML = '';
+        prazos.forEach((prazo) => {
+            const option = document.createElement('option');
+            option.value = String(prazo.valor);
+            option.textContent = prazo.label;
+            numeroParcelasInput.appendChild(option);
+        });
+        numeroParcelasInput.selectedIndex = 0;
+    }
+
     function setPlataforma(plataforma, isInitial = false) {
         // Se clicar no botão que já está ativo, não faz nada e preserva os dados
         if (!isInitial && plataformaSelecionada === plataforma) {
@@ -157,6 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         plataformaSelecionada = plataforma;
+        atualizarOpcoesParcelas();
 
         if (plataforma === 'Android') {
             // Desliza a caixa de vidro para a esquerda (posição Android)
@@ -216,18 +234,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Ícone de informação: regra exclusiva da aba Apple
             definirVisibilidadeInfoPreco(false);
-
-            // Valor Restante existe apenas na aba Apple
-            if (campoValorRestante) {
-                campoValorRestante.classList.add('hidden');
-            }
-            if (linhaEntradaRestante) {
-                linhaEntradaRestante.classList.remove('sm:grid-cols-2');
-            }
-            if (resumoEntradaRestante) {
-                resumoEntradaRestante.classList.add('hidden');
-                resumoEntradaRestante.textContent = '';
-            }
         } else {
             // Desliza a caixa de vidro para a direita (posição Apple)
             if (platformGlider) {
@@ -267,10 +273,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 modeloCelularInput.placeholder = 'Ex: iPhone 13 128GB';
             }
             if (entradaInput) {
-                entradaInput.placeholder = 'Mínimo de 40% do aparelho';
+                entradaInput.placeholder = 'Mínimo de 45% do aparelho';
             }
             if (precoCelularInput) {
-                precoCelularInput.placeholder = 'digite o valor (máx. R$ 4.000,00)';
+                precoCelularInput.placeholder = 'digite o valor (máx. R$ 6.000,00)';
             }
             if (badgeRegraEntrada) {
                 badgeRegraEntrada.classList.remove('hidden');
@@ -286,14 +292,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Ícone de informação: regra exclusiva da aba Apple
             definirVisibilidadeInfoPreco(true);
-
-            // Valor Restante aparece somente na aba Apple
-            if (campoValorRestante) {
-                campoValorRestante.classList.remove('hidden');
-            }
-            if (linhaEntradaRestante) {
-                linhaEntradaRestante.classList.add('sm:grid-cols-2');
-            }
         }
     }
 
@@ -308,7 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setPlataforma('Android', true);
 
     /**
-     * Abre/fecha o popover explicativo do limite de preço (R$ 4.000,00)
+     * Abre/fecha o popover explicativo do limite de preço (R$ 6.000,00)
      */
     function alternarPopoverInfoPreco(abrir) {
         if (!popoverInfoPreco || !btnInfoPreco) return;
@@ -861,7 +859,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     applyCurrencyMask(precoCelularInput);
     applyCurrencyMask(entradaInput);
-    applyCurrencyMask(valorRestanteInput);
 
     /**
      * Exibe o modal de alerta amigável
@@ -876,7 +873,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
-     * Regra Apple: o preço do celular é limitado a R$ 4.000,00
+     * Regra Apple: o preço do celular é limitado a R$ 6.000,00
      */
     function aplicarLimitePrecoApple() {
         if (plataformaSelecionada !== 'Apple' || !precoCelularInput) return;
@@ -895,31 +892,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
-     * Valor Restante (excedente acima do teto) vigente — somente na aba Apple.
-     * Nas demais plataformas o valor é sempre 0.
-     * @returns {number}
-     */
-    function valorRestanteAtual() {
-        if (plataformaSelecionada !== 'Apple') return 0;
-        return parseCurrency(valorRestanteInput ? valorRestanteInput.value : '');
-    }
-
-    /**
-     * Base da entrada: é o que de fato abate o financiamento.
-     * O campo Entrada exibe o TOTAL (base + Valor Restante), então o excedente
-     * precisa ser retirado antes de comparar com o preço e de calcular o saldo financiado.
-     * @param {number} entradaTotal - valor lido do campo Entrada
-     * @param {number} restante - Valor Restante informado
-     * @returns {number}
-     */
-    function baseDaEntrada(entradaTotal, restante = valorRestanteAtual()) {
-        const total = Number.isFinite(entradaTotal) ? entradaTotal : 0;
-        return Math.max(0, Math.round((total - restante) * 100) / 100);
-    }
-
-    /**
-     * Regra Apple: a entrada exibida nunca pode ficar abaixo de 40% do preço
-     * (o Valor Restante é somado por cima, pois também é pago no ato)
+     * Regra Apple: a entrada nunca pode ficar abaixo de 45% do preço
      * @param {boolean} mostrarAviso - Exibe o modal informando o ajuste automático
      * @returns {boolean} - true caso o valor tenha sido corrigido
      */
@@ -927,19 +900,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const preco = parseCurrency(precoCelularInput ? precoCelularInput.value : '');
         if (preco <= 0 || !entradaInput) return false;
 
-        const restante = valorRestanteAtual();
-        const minEntrada = Math.round(preco * 0.40 * 100) / 100;
-        const minTotal = Math.round((minEntrada + restante) * 100) / 100;
+        const minEntrada = Math.round(preco * 0.45 * 100) / 100;
         const entradaAtual = parseCurrency(entradaInput.value);
 
-        if (!entradaInput.value || entradaAtual < minTotal - 0.001) {
-            entradaInput.value = `R$ ${formatNumber(minTotal)}`;
+        if (!entradaInput.value || entradaAtual < minEntrada - 0.001) {
+            entradaInput.value = `R$ ${formatNumber(minEntrada)}`;
             entradaManualMaior = false;
             if (mostrarAviso) {
                 showMessage(
-                    restante > 0
-                        ? `Para aparelhos Apple, o valor mínimo de entrada é de 40% (R$ ${formatNumber(minEntrada)}) mais o Valor Restante de R$ ${formatNumber(restante)}, totalizando R$ ${formatNumber(minTotal)}. Ajustamos o campo para o valor mínimo permitido.`
-                        : `Para aparelhos Apple, o valor mínimo de entrada é de 40% (R$ ${formatNumber(minTotal)}). Ajustamos o campo para o valor mínimo permitido.`,
+                    `Para aparelhos Apple, o valor mínimo de entrada é de 45% (R$ ${formatNumber(minEntrada)}). Ajustamos o campo para o valor mínimo permitido.`,
                     'Entrada Mínima Apple'
                 );
             }
@@ -949,7 +918,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
-     * Regra Apple: o preço do celular estipula a entrada mínima de 40%
+     * Regra Apple: o preço do celular estipula a entrada mínima de 45%
      */
     if (precoCelularInput) {
         precoCelularInput.addEventListener('focus', () => {
@@ -963,15 +932,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const preco = parseCurrency(precoCelularInput.value);
             if (preco > 0) {
-                const restante = valorRestanteAtual();
-                const minEntrada = Math.round(preco * 0.40 * 100) / 100;
-                const minTotal = Math.round((minEntrada + restante) * 100) / 100;
+                const minEntrada = Math.round(preco * 0.45 * 100) / 100;
                 const entradaAtual = parseCurrency(entradaInput.value);
-                const entradaBase = baseDaEntrada(entradaAtual, restante);
-                // Compara BASE com BASE (40%) e grava o TOTAL (40% + Valor Restante)
-                if (!entradaManualMaior || entradaBase < minEntrada - 0.001) {
-                    entradaInput.value = `R$ ${formatNumber(minTotal)}`;
-                    if (entradaBase < minEntrada - 0.001) {
+                if (!entradaManualMaior || entradaAtual < minEntrada - 0.001) {
+                    entradaInput.value = `R$ ${formatNumber(minEntrada)}`;
+                    if (entradaAtual < minEntrada - 0.001) {
                         entradaManualMaior = false;
                     }
                 }
@@ -984,88 +949,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
-     * Exibe a conta da soma logo abaixo dos campos:
-     * Entrada + Valor Restante = total exibido no campo Entrada
-     */
-    function atualizarResumoEntradaRestante() {
-        if (!resumoEntradaRestante) return;
-
-        const restante = plataformaSelecionada === 'Apple'
-            ? parseCurrency(valorRestanteInput ? valorRestanteInput.value : '')
-            : 0;
-        const total = parseCurrency(entradaInput ? entradaInput.value : '');
-
-        // Sem Valor Restante (ou sem Entrada preenchida) não há conta a exibir
-        if (restante <= 0 || total <= 0) {
-            resumoEntradaRestante.classList.add('hidden');
-            resumoEntradaRestante.textContent = '';
-            return;
-        }
-
-        const base = Math.max(0, Math.round((total - restante) * 100) / 100);
-
-        resumoEntradaRestante.textContent = `Entrada R$ ${formatNumber(base)} + Valor Restante R$ ${formatNumber(restante)} = R$ ${formatNumber(total)}`;
-        resumoEntradaRestante.classList.remove('hidden');
-    }
-
-    /**
-     * Valor Restante (opcional): soma o valor informado à Entrada
-     * e reflete o novo total dentro do próprio campo Entrada.
-     */
-    function aplicarValorRestanteNaEntrada() {
-        if (!valorRestanteInput || !entradaInput) return;
-
-        const novoRestante = plataformaSelecionada === 'Apple'
-            ? parseCurrency(valorRestanteInput.value)
-            : 0;
-        const delta = Math.round((novoRestante - restanteAnterior) * 100) / 100;
-        restanteAnterior = novoRestante;
-
-        if (delta !== 0) {
-            const entradaAtual = parseCurrency(entradaInput.value);
-            const novaEntrada = Math.max(0, Math.round((entradaAtual + delta) * 100) / 100);
-            entradaInput.value = novaEntrada > 0 ? `R$ ${formatNumber(novaEntrada)}` : '';
-
-            // Mantém o estado da regra Apple sincronizado com a BASE da entrada
-            // (o total exibido já inclui o Valor Restante)
-            if (plataformaSelecionada === 'Apple' && novaEntrada > 0) {
-                const preco = parseCurrency(precoCelularInput ? precoCelularInput.value : '');
-                const minEntrada = Math.round(preco * 0.40 * 100) / 100;
-                entradaManualMaior = baseDaEntrada(novaEntrada, novoRestante) > minEntrada;
-            }
-        }
-
-        atualizarResumoEntradaRestante();
-    }
-
-    if (valorRestanteInput) {
-        valorRestanteInput.addEventListener('input', () => {
-            aplicarValorRestanteNaEntrada();
-            calculateAmortization(false);
-        });
-
-        valorRestanteInput.addEventListener('blur', () => {
-            aplicarValorRestanteNaEntrada();
-            if (plataformaSelecionada === 'Apple') {
-                aplicarEntradaMinimaApple(true);
-            }
-            calculateAmortization(false);
-        });
-    }
-
-    /**
-     * Regra Apple: Permite entrada maior que 40%, mas não permite menor que 40%
+     * Regra Apple: Permite entrada maior que 45%, mas não permite menor que 45%
      */
     if (entradaInput) {
         entradaInput.addEventListener('input', () => {
             if (plataformaSelecionada === 'Apple') {
                 const preco = parseCurrency(precoCelularInput.value);
                 if (preco > 0) {
-                    const minEntrada = Math.round(preco * 0.40 * 100) / 100;
-                    const entradaBase = baseDaEntrada(parseCurrency(entradaInput.value));
-                    if (entradaBase > minEntrada) {
+                    const minEntrada = Math.round(preco * 0.45 * 100) / 100;
+                    const entradaAtual = parseCurrency(entradaInput.value);
+                    if (entradaAtual > minEntrada) {
                         entradaManualMaior = true;
-                    } else if (entradaBase <= minEntrada) {
+                    } else if (entradaAtual <= minEntrada) {
                         entradaManualMaior = false;
                     }
                 }
@@ -1090,7 +985,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else if (entradaInput.value && parseCurrency(entradaInput.value) > 0) {
                 showMessage(
-                    'Por favor, informe primeiro o Preço do Celular para estipular a entrada mínima de 40%.',
+                    'Por favor, informe primeiro o Preço do Celular para estipular a entrada mínima de 45%.',
                     'Preço Necessário'
                 );
                 entradaInput.value = '';
@@ -1132,7 +1027,7 @@ document.addEventListener('DOMContentLoaded', () => {
     /**
      * Permite disparar o cálculo teclando Enter nos campos
      */
-    [modeloCelularInput, precoCelularInput, entradaInput, valorRestanteInput].forEach((input) => {
+    [modeloCelularInput, precoCelularInput, entradaInput].forEach((input) => {
         if (input) {
             input.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
@@ -1243,11 +1138,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const modeloCelular = modeloCelularInput ? modeloCelularInput.value.trim() : '';
         let precoCelular = parseCurrency(precoCelularInput ? precoCelularInput.value : '');
         let entrada = parseCurrency(entradaInput ? entradaInput.value : ''); // Padrão 0 caso vazio
-        const taxaMensal = parseFloat(taxaMesInput ? taxaMesInput.value : '9.75') / 100;
+        const taxaMensal = (plataformaSelecionada === 'Apple' ? TAXA_MENSAL_APPLE : TAXA_MENSAL_ANDROID) / 100;
         const numeroParcelas = numeroParcelasInput ? parseInt(numeroParcelasInput.value, 10) : 6;
-
-        // Mantém o resumo da soma Entrada + Valor Restante sempre atualizado
-        atualizarResumoEntradaRestante();
 
         // Mantém o badge de entrada mínima do modelo Android sempre atualizado
         atualizarBadgeMinEntradaAndroid();
@@ -1262,7 +1154,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Limite de preço da aba Apple (R$ 4.000,00)
+        // Limite de preço da aba Apple (R$ 6.000,00)
         if (plataformaSelecionada === 'Apple' && precoCelular > LIMITE_PRECO_APPLE) {
             precoCelular = LIMITE_PRECO_APPLE;
             if (precoCelularInput) precoCelularInput.value = `R$ ${formatNumber(LIMITE_PRECO_APPLE)}`;
@@ -1274,15 +1166,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Valor Restante (excedente acima do teto) — somente na aba Apple.
-        // Ele já é pago no ato e por isso está somado ao campo Entrada.
-        const restante = valorRestanteAtual();
-
         // Validação da Entrada conforme a plataforma
         if (plataformaSelecionada === 'Apple') {
-            const minEntrada = Math.round(precoCelular * 0.40 * 100) / 100;
-            // A regra dos 40% vale para a BASE da entrada (total − Valor Restante)
-            if (isNaN(entrada) || baseDaEntrada(entrada, restante) < minEntrada - 0.001) {
+            const minEntrada = Math.round(precoCelular * 0.45 * 100) / 100;
+            if (isNaN(entrada) || entrada < minEntrada - 0.001) {
                 if (isManual) {
                     aplicarEntradaMinimaApple(true);
                     entrada = parseCurrency(entradaInput ? entradaInput.value : '');
@@ -1314,17 +1201,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // BASE da entrada: é o que efetivamente abate o saldo financiado.
-        // O Valor Restante NÃO reduz o financiamento — ele já entrou no ato.
-        const entradaBase = baseDaEntrada(entrada, restante);
-
-        if (entradaBase >= precoCelular) {
+        if (entrada >= precoCelular) {
             limparResultadosApenas();
             if (isManual) {
                 showMessage(
-                    restante > 0
-                        ? `Descontando o Valor Restante de R$ ${formatNumber(restante)}, a entrada paga já cobre todo o valor financiado. Informe uma entrada menor para simular o parcelamento.`
-                        : 'O valor da entrada não pode ser igual ou maior que o preço do crediário.',
+                    'O valor da entrada não pode ser igual ou maior que o preço do crediário.',
                     'Atenção'
                 );
                 if (entradaInput) entradaInput.focus();
@@ -1332,10 +1213,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Financiamento = preço (teto) − base da entrada.
-        // Ex.: R$ 4.000,00 − R$ 1.600,00 = R$ 2.400,00 financiados,
-        // mesmo com R$ 1.800,00 de Valor Restante somados ao campo Entrada.
-        const valorFinanciado = precoCelular - entradaBase;
+        // Financiamento = preço (teto) − entrada.
+        // Ex.: R$ 6.000,00 − R$ 2.700,00 (45%) = R$ 3.300,00 financiados.
+        const valorFinanciado = precoCelular - entrada;
         if (valorEntradaSpan) valorEntradaSpan.textContent = `R$ ${formatNumber(entrada)}`;
 
         // Limpa os resultados anteriores da tabela
@@ -1455,14 +1335,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (entradaInput) {
         entradaInput.addEventListener('input', () => calculateAmortization(false));
         entradaInput.addEventListener('blur', () => calculateAmortization(false));
-    }
-
-    /**
-     * Recálculo automático ao alterar o Valor Restante
-     * (o listener de input já aplica a soma antes do cálculo)
-     */
-    if (valorRestanteInput) {
-        valorRestanteInput.addEventListener('change', () => calculateAmortization(false));
     }
 
     /**

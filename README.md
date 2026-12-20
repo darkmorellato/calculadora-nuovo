@@ -9,20 +9,14 @@ Aplicação web desenvolvida para uso interno de colaboradores, permitindo simul
 - **Seleção de Plataforma (Android / Apple):** 
   - Botões no cabeçalho com caixa deslizante em **vidro autêntico (glass sem fundo sólido)** e ícones com efeito de iluminação ativa (verde brilhante para Android e preto profundo para Apple).
   - **Limpeza Automática:** Ao alternar entre Android e Apple, todos os dados preenchidos e resultados são limpos automaticamente para evitar inconsistências.
-- **Regra de Entrada Mínima da Apple (40%):** 
-  - Na seleção Apple, o preço do celular estipula a entrada mínima de 40%, preenchendo automaticamente o campo de entrada.
-  - Não é permitido definir uma entrada inferior a 40%, mas entradas maiores são aceitas caso o cliente deseje.
+- **Regra de Entrada Mínima da Apple (45%):** 
+  - Na seleção Apple, o preço do celular estipula a entrada mínima de 45%, preenchendo automaticamente o campo de entrada.
+  - Não é permitido definir uma entrada inferior a 45%, mas entradas maiores são aceitas caso o cliente deseje.
   - No Android, a entrada permanece opcional (podendo ser R$ 0,00 ou qualquer valor).
-- **Limite de Preço na Aba Apple (R$ 4.000,00):**
-  - O campo **Preço Celular** é limitado a `R$ 4.000,00` somente quando a plataforma Apple está selecionada, exibindo badge, placeholder e aviso ao estourar o limite.
-  - **Ícone de 💡 informação** no canto direito do rótulo abre um popover explicativo com a regra completa e um exemplo passo a passo (celular de R$ 5.500,00 → teto financiado R$ 4.000,00 + Valor Restante R$ 1.500,00).
+- **Limite de Preço na Aba Apple (R$ 6.000,00):**
+  - O campo **Preço Celular** é limitado a `R$ 6.000,00` somente quando a plataforma Apple está selecionada, exibindo badge, placeholder e aviso ao estourar o limite.
+  - **Ícone de 💡 informação** no canto direito do rótulo abre um popover explicativo com a regra completa e um exemplo passo a passo (celular de R$ 6.000,00 → entrada mínima de 45% = R$ 2.700,00 → financiado R$ 3.300,00).
   - No Android não há teto de preço e o ícone não aparece.
-- **Campo Valor Restante (opcional, somente na aba Apple):**
-  - Novo campo na mesma linha da **Entrada**, exibido apenas quando a plataforma Apple está selecionada, com máscara monetária `R$ 0,00`.
-  - Quando preenchido, o valor é somado e exibido dentro do campo **Entrada** (e no resultado "Valor da Entrada Paga"), com um resumo da conta logo abaixo dos campos.
-  - **O Valor Restante não reduz o valor financiado:** a parcela é calculada sobre `Preço Celular (teto) − base da Entrada`, onde `base = Entrada exibida − Valor Restante`.
-    - Ex.: preço `R$ 4.000,00` + Valor Restante `R$ 1.800,00` → campo Entrada `R$ 3.400,00` (R$ 1.600,00 de 40% + R$ 1.800,00) → financiado `R$ 2.400,00` (e não R$ 600,00).
-  - A regra dos **40% de entrada mínima** vale para a base (`total − Valor Restante`); se o colaborador lançar menos, o campo é corrigido para `40% + Valor Restante`, com aviso.
 - **Identificação do Aparelho:** Campo para informar o **Modelo do Celular** (ex: *Honor X7D 8/256* ou *iPhone 13 128GB*).
 - **Catálogo de Modelos Android (versionado no GitHub):**
   - Na aba Android aparece um **seletor de modelos** carregado do arquivo [`modelos-android.json`](./modelos-android.json) do repositório.
@@ -40,10 +34,8 @@ Aplicação web desenvolvida para uso interno de colaboradores, permitindo simul
   - Ícone de cópia direta ao lado do **Total do Financiamento**.
   - Botão estilizado com emojis para copiar o **Resumo Completo** formatado no padrão profissional para WhatsApp ou Paymobi.
 - **Prazos Disponíveis:**
-  - 3 meses (6 parcelas)
-  - 6 meses (12 parcelas)
-  - 9 meses (18 parcelas)
-- **Taxa Fixa Oculta:** Taxa de 9,75% ao mês configurada internamente sem poluir a visão do colaborador.
+  - 6 meses (12 parcelas), 9 meses (18 parcelas), 12 meses (24 parcelas) — tanto no Android quanto na Apple
+- **Taxa Fixa Oculta:** Taxa fixa de **11,5% ao mês** para Android e Apple, configurada internamente sem poluir a visão do colaborador.
 - **Máscara Monetária Automática:** Digitação intuitiva em Real (`R$ 0,00`) com proteção contra falhas em separadores de milhar e centavos.
 - **Design Glassmorphism com Preenchimentos Sólidos:**
   - O card principal da calculadora possui efeito **Frosted Glass** translúcido com desfoque profundo (`backdrop-filter`), reflexos de borda e sombra ambiental sobre a imagem de fundo `img/background.jpg`.

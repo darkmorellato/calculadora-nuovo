@@ -186,7 +186,7 @@
                             <span
                                 id="badgeLimitePrecoApple"
                                 class="hidden text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-900 text-white transition-all duration-300"
-                                >Máx. R$ 4.000,00</span
+                                >Máx. R$ 6.000,00</span
                             >
                         </label>
 
@@ -197,8 +197,8 @@
                             aria-haspopup="dialog"
                             aria-expanded="false"
                             aria-controls="popoverInfoPreco"
-                            title="Como preencher celulares acima de R$ 4.000,00"
-                            aria-label="Informações: como preencher celulares acima de R$ 4.000,00"
+                            title="Regras da aba Apple (teto de R$ 6.000,00 e entrada mínima de 45%)"
+                            aria-label="Informações: regras da aba Apple (teto de R$ 6.000,00 e entrada mínima de 45%)"
                         >
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                 <path
@@ -214,7 +214,7 @@
                             id="popoverInfoPreco"
                             class="hidden absolute right-0 top-full mt-2 w-[20rem] max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl p-4 text-left z-30"
                             role="dialog"
-                            aria-label="Como preencher celulares acima de R$ 4.000,00"
+                            aria-label="Regras da aba Apple (teto de R$ 6.000,00 e entrada mínima de 45%)"
                         >
                             <div class="flex items-start gap-2.5 mb-2.5">
                                 <span
@@ -230,7 +230,7 @@
                                 </span>
                                 <div>
                                     <h4 class="text-sm font-extrabold text-slate-900 leading-snug">
-                                        Celular acima de R$ 4.000,00?
+                                        Regras da aba Apple
                                     </h4>
                                     <p class="text-[11px] text-slate-500 font-medium">Leia antes de preencher</p>
                                 </div>
@@ -248,54 +248,46 @@
 
                             <p class="text-xs text-slate-600 leading-relaxed mb-3">
                                 O <b class="text-slate-900">Preço Celular</b> tem teto de
-                                <b class="text-slate-900">R$ 4.000,00</b> — é o valor máximo que entra no
-                                financiamento. Para aparelhos mais caros, o que passar desse teto deve ser
-                                lançado no campo <b class="text-slate-900">Valor Restante</b>.
+                                <b class="text-slate-900">R$ 6.000,00</b> — valores acima são ajustados
+                                automaticamente. A <b class="text-slate-900">entrada mínima é de 45%</b>
+                                do preço do celular.
                             </p>
 
                             <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
                                 <p class="text-xs font-bold text-slate-900">
-                                    📱 Exemplo: celular de R$ 5.500,00
+                                    📱 Exemplo: celular de R$ 6.000,00
                                 </p>
                                 <p class="flex items-center justify-between gap-3 text-xs text-slate-600">
-                                    <span>Preço Celular (teto financiado)</span>
-                                    <b class="text-slate-900 whitespace-nowrap">R$ 4.000,00</b>
+                                    <span>Preço Celular (teto)</span>
+                                    <b class="text-slate-900 whitespace-nowrap">R$ 6.000,00</b>
                                 </p>
                                 <p class="flex items-center justify-between gap-3 text-xs text-slate-600">
-                                    <span>Valor Restante (o que passou do teto)</span>
-                                    <b class="text-slate-900 whitespace-nowrap">R$ 1.500,00</b>
+                                    <span>Entrada mínima (45%)</span>
+                                    <b class="text-slate-900 whitespace-nowrap">R$ 2.700,00</b>
                                 </p>
                                 <p
                                     class="flex items-center justify-between gap-3 text-xs border-t border-slate-200 pt-1.5"
                                 >
-                                    <span class="font-semibold text-slate-700">Valor total do aparelho</span>
-                                    <b class="text-teal-700 whitespace-nowrap">R$ 5.500,00</b>
+                                    <span class="font-semibold text-slate-700">Valor financiado</span>
+                                    <b class="text-teal-700 whitespace-nowrap">R$ 3.300,00</b>
                                 </p>
                                 <p class="text-[11px] text-slate-500 pt-0.5">
-                                    R$ 5.500,00 − R$ 4.000,00 = <b class="text-slate-700">R$ 1.500,00</b>
+                                    R$ 6.000,00 − R$ 2.700,00 = <b class="text-slate-700">R$ 3.300,00</b>
                                 </p>
                             </div>
 
                             <ul class="mt-3 space-y-1.5 text-[11px] text-slate-600 leading-snug">
                                 <li class="flex gap-1.5">
                                     <span class="text-teal-600 font-bold">1.</span>
-                                    <span>Digite <b class="text-slate-800">R$ 4.000,00</b> em Preço Celular (valores acima são ajustados automaticamente).</span>
+                                    <span>Digite o valor em <b class="text-slate-800">Preço Celular</b> (máximo de R$ 6.000,00; valores acima são ajustados automaticamente).</span>
                                 </li>
                                 <li class="flex gap-1.5">
                                     <span class="text-teal-600 font-bold">2.</span>
-                                    <span>Digite <b class="text-slate-800">R$ 1.500,00</b> em Valor Restante (campo ao lado da Entrada).</span>
+                                    <span>A <b class="text-slate-800">entrada mínima de 45%</b> é preenchida automaticamente com base no preço.</span>
                                 </li>
                                 <li class="flex gap-1.5">
                                     <span class="text-teal-600 font-bold">3.</span>
-                                    <span>O Valor Restante é <b class="text-slate-800">somado à Entrada</b> e aparece no campo Entrada e no resultado.</span>
-                                </li>
-                                <li class="flex gap-1.5">
-                                    <span class="text-teal-600 font-bold">4.</span>
-                                    <span
-                                        >Ele é pago no ato e <b class="text-slate-800">não reduz o valor financiado</b>: a
-                                        parcela sai sobre R$ 4.000,00 − entrada de 40% (R$ 1.600,00) =
-                                        <b class="text-slate-800">R$ 2.400,00</b>.</span
-                                    >
+                                    <span>Você pode <b class="text-slate-800">aumentar a entrada</b> livremente, mas não diminuir abaixo de 45% do preço.</span>
                                 </li>
                             </ul>
 
@@ -314,9 +306,8 @@
                     />
                 </div>
 
-                <!-- Entrada e Valor Restante na mesma linha (empilha no mobile) -->
-                <!-- O Valor Restante só aparece na aba Apple -->
-                <div id="linhaEntradaRestante" class="grid grid-cols-1 gap-4">
+                <!-- Entrada -->
+                <div id="linhaEntrada">
                     <div>
                         <label
                             for="entrada"
@@ -327,7 +318,7 @@
                                 <span
                                     id="badgeRegraEntrada"
                                     class="hidden text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-900 text-white transition-all duration-300"
-                                    >Mínimo 40%</span
+                                    >Mínimo 45%</span
                                 >
                                 <span
                                     id="badgeMinEntradaAndroid"
@@ -344,30 +335,10 @@
                             class="custom-input w-full p-3.5 pl-4 text-base sm:text-lg font-medium text-slate-800 rounded-xl"
                         />
                     </div>
-
-                    <div id="campoValorRestante" class="hidden">
-                        <label for="valorRestante" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                            Valor Restante do Aparelho (R$):
-                            <span class="text-slate-400 font-normal text-xs">(opcional)</span>
-                        </label>
-                        <input
-                            type="text"
-                            id="valorRestante"
-                            inputmode="numeric"
-                            placeholder="digite o valor restante (opcional)"
-                            class="custom-input w-full p-3.5 pl-4 text-base sm:text-lg font-medium text-slate-800 rounded-xl"
-                        />
-                    </div>
                 </div>
 
-                <!-- Resumo da soma: Entrada + Valor Restante (aparece apenas quando há restante) -->
-                <p
-                    id="resumoEntradaRestante"
-                    class="hidden text-[11px] font-semibold text-slate-600 bg-slate-100/80 border border-slate-200 rounded-lg px-3 py-1.5 mt-1"
-                ></p>
-
                 <!-- Taxa oculta fixa conforme solicitado -->
-                <input type="hidden" id="taxaMes" value="9.75" />
+                <input type="hidden" id="taxaMes" value="11.5" />
 
                 <div>
                     <label for="numeroParcelas" class="block text-sm font-semibold text-slate-800 mb-1.5"
@@ -377,9 +348,9 @@
                         id="numeroParcelas"
                         class="custom-input w-full p-3.5 text-slate-800 rounded-xl font-medium cursor-pointer"
                     >
-                        <option value="6">3 meses</option>
                         <option value="12">6 meses</option>
                         <option value="18">9 meses</option>
+                        <option value="24">12 meses</option>
                     </select>
                     <p class="text-[11px] text-slate-500 mt-1.5 font-medium flex items-center gap-1">
                         <svg
