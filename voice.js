@@ -11,10 +11,11 @@
 (function () {
     'use strict';
 
-    const MANIFEST_URL = 'audio/vozes/manifest.json?v=6';
+    const MANIFEST_URL = 'audio/vozes/manifest.json?v=8';
 
     const audiosPorTexto = new Map();
     let manifestoPromise = null;
+    let versaoManifesto = '1';
 
     let falaToken = 0;
     let audioAtual = null;
@@ -60,9 +61,12 @@
             .then((res) => (res.ok ? res.json() : null))
             .then((data) => {
                 if (!data || !Array.isArray(data.clipes)) return;
+                versaoManifesto = String(data.versao || '1');
+                const sufixo = `?v=${encodeURIComponent(versaoManifesto)}`;
                 data.clipes.forEach((clipe) => {
                     if (!clipe || !clipe.texto || !clipe.arquivo) return;
-                    audiosPorTexto.set(clipe.texto, clipe.arquivo);
+                    const url = /\?/.test(clipe.arquivo) ? `${clipe.arquivo}&v=${versaoManifesto}` : `${clipe.arquivo}${sufixo}`;
+                    audiosPorTexto.set(clipe.texto, url);
                 });
             })
             .catch(() => {

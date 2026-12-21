@@ -1,10 +1,10 @@
 {
-  "versao": 6,
+  "versao": 8,
   "voz": "gemini_fola",
   "idioma": "pt-BR",
   "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
   "provider": "google/gemini-3.8-flash-lite-tts",
-  "geradoEm": "2026-12-21T11:15:43.470Z",
+  "geradoEm": "2026-12-21T11:19:53.224Z",
   "clipes": [
     {
       "texto": "Bom dia! Vamos simular?",
