@@ -463,6 +463,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
+     * Nome curto falado pela Athina ao escolher um modelo (somente o modelo)
+     */
+    function nomeFaladoModelo(nome) {
+        const mapa = {
+            'HONOR PLAY 20A 4G 4/128': 'Honor Play 20A',
+            'HONOR X5C (PLUS) 4/256': 'Honor X5C Plus',
+            'HONOR X5C 4/128': 'Honor X5C',
+            'HONOR X7D 8/256': 'Honor X7D',
+            'MOTO G56 (( 5G )) 8/256': 'Motorola G56',
+            'MOTOROLA EDGE 70 FUSION (( 5G )) 8/256 ou 12/256': 'Motorola Edge 70 Fusion',
+            'MOTOROLA G06 4G 4/256': 'Motorola G06',
+            'MOTOROLA G06 4G 4/128': 'Motorola G06',
+            'MOTOROLA G17 4G 4/128': 'Motorola G17',
+            'MOTOROLA G37 (( 5G )) 4/128': 'Motorola G37',
+            'MOTOROLA G47 (( 5G )) 4/256': 'Motorola G47',
+            'REALME C100X 4G 4/256': 'Realme C100 X',
+            'REALME P4 POWER 5G 12/512': 'Realme P4 Power',
+            'REDMI A7 PRO 4G 4/128': 'Redmi A7 Pro',
+            'REDMI NOTE 15 PRO (( 5G )) 8/256': 'Redmi Note 15 Pro',
+            'SAMSUNG A07 4G 8/256': 'Samsung A07',
+            'SAMSUNG A17 4G 8/256': 'Samsung A17'
+        };
+        const chave = String(nome || '').trim();
+        if (mapa[chave]) return mapa[chave];
+
+        // Reserva para modelos novos: remove sufixos técnicos e normaliza espaços
+        const limpo = chave
+            .replace(/\(\(.*?\)\)/g, ' ')
+            .replace(/\b\d+\/\d+\b/g, ' ')
+            .replace(/\b(4G|5G)\b/gi, ' ')
+            .replace(/\*+/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        return limpo || chave;
+    }
+
+    /**
      * Recarrega a lista de modelos a partir do arquivo do repositório
      */
     async function carregarModelosAndroid() {
@@ -1089,7 +1126,7 @@ document.addEventListener('DOMContentLoaded', () => {
             precoCelularInput.value = `R$ ${formatNumber(LIMITE_PRECO_APPLE)}`;
             if (!avisoLimitePrecoExibido) {
                 avisoLimitePrecoExibido = true;
-                falarAthina(`Teto Apple ajustado p/ R$ ${formatNumber(LIMITE_PRECO_APPLE)}!`, {
+                falarAthina('Teto Apple ajustado!', {
                     tom: 'atencao',
                     gesto: 'atencao',
                     prioridade: 3,
@@ -1299,15 +1336,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 athinaCalcTimer = setTimeout(() => {
                     athinaCalcTimer = null;
                     if (!ultimoCalculo) return;
-                    falarAthina(
-                        `Ficou ${ultimoCalculo.prazoLabel} de R$ ${formatNumber(ultimoCalculo.valorParcela)}/mês!`,
-                        {
-                            tom: 'sucesso',
-                            gesto: 'sucesso',
-                            prioridade: 2,
-                            duracao: 4000
-                        }
-                    );
+                    falarAthina('Simulação pronta! Confira o resultado!', {
+                        tom: 'sucesso',
+                        gesto: 'sucesso',
+                        prioridade: 2,
+                        duracao: 4000
+                    });
                     if (window.Athina && pagamentoParcelaSpan) {
                         window.Athina.olharPara(pagamentoParcelaSpan, 2.0);
                     }
@@ -1767,21 +1801,6 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
         return 'Boa noite! Vamos simular?';
     }
 
-    function encurtarModelo(nome) {
-        const limpo = String(nome || '').trim();
-        if (limpo.length <= 18) return limpo;
-        const partes = limpo.split(/\s+/);
-        let curto = partes[0] || limpo;
-        for (let i = 1; i < partes.length; i++) {
-            if ((`${curto} ${partes[i]}`).length <= 18) {
-                curto += ` ${partes[i]}`;
-            } else {
-                break;
-            }
-        }
-        return curto.length > 18 ? `${curto.slice(0, 17)}…` : curto;
-    }
-
     function assinaturaSimulacaoAtual() {
         if (!ultimoCalculo) return '';
         return [
@@ -1824,32 +1843,23 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
     }
 
     function falarAthina(texto, opcoes = {}) {
-        const executarVisual = () => {
-            if (window.Athina && typeof window.Athina.falar === 'function') {
-                window.Athina.falar(texto, opcoes);
-                return;
-            }
-            if (!athinaBubble || !athinaFala) return;
-            const duracao = typeof opcoes.duracao === 'number' ? opcoes.duracao : 2600;
-            athinaFala.textContent = texto;
-            athinaBubble.classList.add('visivel');
-            clearTimeout(athinaFallbackTimer);
-            athinaFallbackTimer = setTimeout(() => athinaBubble.classList.remove('visivel'), duracao);
-        };
-
-        if (
-            window.AthinaVoice &&
-            typeof window.AthinaVoice.estaAtiva === 'function' &&
-            window.AthinaVoice.estaAtiva()
-        ) {
+        if (window.AthinaVoice && typeof window.AthinaVoice.falar === 'function') {
             if (window.Athina && typeof window.Athina.prepararBalao === 'function') {
                 window.Athina.prepararBalao(texto, opcoes.tom || 'info');
             }
             window.AthinaVoice.falar(texto, opcoes);
             return;
         }
-
-        executarVisual();
+        if (window.Athina && typeof window.Athina.falar === 'function') {
+            window.Athina.falar(texto, opcoes);
+            return;
+        }
+        if (!athinaBubble || !athinaFala) return;
+        const duracao = typeof opcoes.duracao === 'number' ? opcoes.duracao : 2600;
+        athinaFala.textContent = texto;
+        athinaBubble.classList.add('visivel');
+        clearTimeout(athinaFallbackTimer);
+        athinaFallbackTimer = setTimeout(() => athinaBubble.classList.remove('visivel'), duracao);
     }
 
     // ── Dicas inteligentes após 20 s sem interação ──────────────────────────
@@ -1988,7 +1998,7 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
                 ultimoCalculo && totalFinanciamentoSpan && totalFinanciamentoSpan.textContent.trim() !== 'R$ 0,00';
             if (temResultado) {
                 return {
-                    texto: `${ultimoCalculo.prazoLabel}: R$ ${formatNumber(ultimoCalculo.valorParcela)}/mês! Só copiar.`,
+                    texto: 'Simulação pronta! Só copiar!',
                     tom: 'sucesso',
                     gesto: 'sucesso'
                 };
@@ -2048,13 +2058,13 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
     if (seletorModeloAndroid) {
         seletorModeloAndroid.addEventListener('change', () => {
             if (seletorModeloAndroid.value) {
-                const modeloOpt = seletorModeloAndroid.options[seletorModeloAndroid.selectedIndex];
-                const nomeCurto = encurtarModelo(modeloOpt ? modeloOpt.textContent : seletorModeloAndroid.value);
-                const temEntrada = parseCurrency(entradaInput ? entradaInput.value : '') > 0;
-                const msg = temEntrada
-                    ? `${nomeCurto}! Já puxei a entrada.`
-                    : `Boa escolha no ${nomeCurto}!`;
-                falarAthina(msg, { tom: 'sucesso', gesto: 'sucesso', prioridade: 1 });
+                const modelo = buscarModeloPorNome(seletorModeloAndroid.value);
+                const nomeModelo = modelo ? modelo.modelo : seletorModeloAndroid.value;
+                falarAthina(nomeFaladoModelo(nomeModelo), {
+                    tom: 'sucesso',
+                    gesto: 'sucesso',
+                    prioridade: 1
+                });
                 if (window.Athina) window.Athina.olharPara(seletorModeloAndroid, 1.8);
             }
         });
@@ -2064,7 +2074,7 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
         precoCelularInput.addEventListener('blur', () => {
             const preco = parseCurrency(precoCelularInput.value);
             if (preco > 0) {
-                falarAthina(`Preço R$ ${formatNumber(preco)} anotado!`, {
+                falarAthina('Preço anotado!', {
                     tom: 'neutro',
                     gesto: 'explicando',
                     prioridade: 1
@@ -2077,10 +2087,11 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
         numeroParcelasInput.addEventListener('change', () => {
             const opt = numeroParcelasInput.options[numeroParcelasInput.selectedIndex];
             if (opt) {
-                const msg = ultimoCalculo
-                    ? `${opt.textContent}: R$ ${formatNumber(ultimoCalculo.valorParcela)}/mês!`
-                    : `Prazo: ${opt.textContent}`;
-                falarAthina(msg, { tom: 'info', gesto: 'explicando', prioridade: 1 });
+                falarAthina(`Prazo de ${opt.textContent}!`, {
+                    tom: 'info',
+                    gesto: 'explicando',
+                    prioridade: 1
+                });
                 if (window.Athina && seletorParcelasVisual) {
                     window.Athina.olharPara(seletorParcelasVisual, 1.8);
                 }

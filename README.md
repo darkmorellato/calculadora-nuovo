@@ -18,7 +18,7 @@ Aplicação web desenvolvida para uso interno de colaboradores, permitindo simul
   - Piscadas em quadros, lip-sync por sílabas, olhar que acompanha o campo em foco, gestos de cabeça, sobrancelhas, cabelo e mão articulada.
   - Balão de fala reativo com mensagens contextuais sobre plataforma, modelo, preços, prazos, CPF, cálculo e cópia do resumo.
   - Clique na personagem para receber uma dica rápida; modo compacto no mobile/tablet e respeito a `prefers-reduced-motion`.
-  - **Voz opcional Gemini TTS 3.8 Flash-Lite:** botão de voz no topo da simulação com painel de configuração do Agent-Athina (URL, token administrativo, voz e estilo). A fala é sincronizada ao lip-sync e inclui reserva pela Web Speech API.
+  - **Voz fixa Fola entusiasmada (pt-BR):** sempre ligada e sem opções de troca, usando exclusivamente os áudios locais versionados em `audio/vozes/` (saudações, avisos, dicas, prazos e o nome de cada modelo Android). Lip-sync sincronizado ao áudio real. As gravações usam instrução forte de português brasileiro (sotaque nativo, sem sotaque inglês) e adaptações fonéticas brasileiras para marcas, siglas e modelos no campo `textoTts` do manifesto.
   - **Dicas inteligentes:** após 20 s sem interação, a Athina sugere o próximo campo pendente e destaca o campo na tela.
   - **Reações extras:** expressão pensativa ao calcular, partículas de comemoração no cálculo e nas cópias, além de gestos e entonações por contexto.
 - **Botão Limpar Dados:** botão discreto no topo da simulação que limpa todos os campos e resultados, mantendo a plataforma selecionada.
@@ -60,18 +60,13 @@ Aplicação web desenvolvida para uso interno de colaboradores, permitindo simul
 
 ---
 
-## 🔊 Voz opcional (Agent-Athina • Gemini TTS 3.8 Flash-Lite)
+## 🔊 Voz fixa (Fola • Gemini TTS 3.8 Flash-Lite)
 
-A Athina pode narrar as falas com a mesma voz do projeto **Agent-Athina**:
+A Athina fala sempre com a **voz Fola em pt-BR, tom entusiasmado**, já ativada por padrão e sem controles para alterar ou desligar. O projeto usa **somente os áudios locais** de `audio/vozes/` (manifesto em `audio/vozes/manifest.json`):
 
-1. Clique no ícone de **Voz** (alto-falante) ao lado de “Limpar” e abra a engrenagem de configuração.
-2. Informe a **URL do Agent-Athina** (padrão `http://127.0.0.1:3001`) e o **token administrativo** (`ADMIN_SECRET`, o mesmo usado no painel).
-3. Escolha a voz (`gemini_fola` é o padrão), o estilo e clique em **Testar**.
-4. O backend do Agent-Athina precisa permitir a origem desta página (`ALLOWED_ORIGIN`) e estar com o serviço de TTS ativo.
-
-A integração usa o contrato Socket.IO do painel (`generate-tts-audio` / `tts-audio-generated`), com lip-sync sincronizado e reserva automática pela Web Speech API (pt-BR) caso o servidor não responda. O token fica apenas no `localStorage` do navegador.
-
-**Vozes salvas no projeto:** 28 falas fixas (saudações, avisos, confirmações e dicas) já estão geradas com o Gemini TTS 3.8 Flash-Lite e versionadas em `audio/vozes/` com um `manifest.json`. Elas funcionam mesmo sem token/backend. As falas dinâmicas geradas sob demanda (valores, modelos etc.) são guardadas automaticamente no cache persistente do navegador (IndexedDB, até 80 clipes) e reutilizadas offline.
+- **49 falas versionadas** → 33 mensagens fixas (saudações, regras Apple, CPF, entrada, cálculo, cópia, dicas, prazos e avisos) + **16 nomes falados dos modelos Android** (somente o nome, ex.: “Motorola G56”; as duas variantes de G06 compartilham o mesmo áudio), todos gerados com `gemini_fola`, idioma `pt-BR` e direção de voz brasileira entusiasmada, com pronúncia adaptada para soletrar marcas e modelos de forma natural no Brasil.
+- Nenhuma chamada de voz em tempo de execução: o navegador apenas reproduz os arquivos `.ogg` locais. Falas sem áudio no catálogo mantêm a animação/lip-sync em silêncio.
+- Novos modelos cadastrados em `modelos-android.json` devem ter o áudio correspondente adicionado em `audio/vozes/` e registrado no `manifest.json`.
 
 ---
 
