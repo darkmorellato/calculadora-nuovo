@@ -1,10 +1,10 @@
 {
-  "versao": 4,
+  "versao": 6,
   "voz": "gemini_fola",
   "idioma": "pt-BR",
   "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
   "provider": "google/gemini-3.8-flash-lite-tts",
-  "geradoEm": "2026-12-21T10:50:24.578Z",
+  "geradoEm": "2026-12-21T11:15:43.470Z",
   "clipes": [
     {
       "texto": "Bom dia! Vamos simular?",
@@ -32,24 +32,6 @@
       "idioma": "pt-BR",
       "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
       "bytes": 11450
-    },
-    {
-      "texto": "Aba Apple ativada!",
-      "textoTts": "Aba Épou ativada!",
-      "arquivo": "audio/vozes/aba-apple-ativada.ogg",
-      "voz": "gemini_fola",
-      "idioma": "pt-BR",
-      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 9638
-    },
-    {
-      "texto": "Aba Android ativada!",
-      "textoTts": "Aba Ândroide ativada!",
-      "arquivo": "audio/vozes/aba-android-ativada.ogg",
-      "voz": "gemini_fola",
-      "idioma": "pt-BR",
-      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 10827
     },
     {
       "texto": "Regras Apple: teto R$ 6.000 e mín. 45%!",
@@ -277,69 +259,6 @@
       "bytes": 6674
     },
     {
-      "texto": "Prazo de 6 meses!",
-      "textoTts": "Prazo de seis meses!",
-      "arquivo": "audio/vozes/prazo-de-6-meses.ogg",
-      "voz": "gemini_fola",
-      "idioma": "pt-BR",
-      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 9421
-    },
-    {
-      "texto": "Prazo de 9 meses!",
-      "textoTts": "Prazo de nove meses!",
-      "arquivo": "audio/vozes/prazo-de-9-meses.ogg",
-      "voz": "gemini_fola",
-      "idioma": "pt-BR",
-      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 10601
-    },
-    {
-      "texto": "Prazo de 12 meses!",
-      "textoTts": "Prazo de doze meses!",
-      "arquivo": "audio/vozes/prazo-de-12-meses.ogg",
-      "voz": "gemini_fola",
-      "idioma": "pt-BR",
-      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 8830
-    },
-    {
-      "texto": "Honor Play 20A",
-      "textoTts": "Ônor Plei vinte A",
-      "arquivo": "audio/vozes/honor-play-20a.ogg",
-      "voz": "gemini_fola",
-      "idioma": "pt-BR",
-      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 8411
-    },
-    {
-      "texto": "Honor X5C",
-      "textoTts": "Ônor Xis cinco Cê",
-      "arquivo": "audio/vozes/honor-x5c.ogg",
-      "voz": "gemini_fola",
-      "idioma": "pt-BR",
-      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 11201
-    },
-    {
-      "texto": "Honor X5C Plus",
-      "textoTts": "Ônor Xis cinco Cê Plús",
-      "arquivo": "audio/vozes/honor-x5c-plus.ogg",
-      "voz": "gemini_fola",
-      "idioma": "pt-BR",
-      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 11683
-    },
-    {
-      "texto": "Honor X7D",
-      "textoTts": "Ônor Xis sete Dê",
-      "arquivo": "audio/vozes/honor-x7d.ogg",
-      "voz": "gemini_fola",
-      "idioma": "pt-BR",
-      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 8112
-    },
-    {
       "texto": "Motorola G56",
       "textoTts": "Motorola Gê cinquenta e seis",
       "arquivo": "audio/vozes/motorola-g56.ogg",
@@ -412,40 +331,121 @@
       "bytes": 10885
     },
     {
-      "texto": "Redmi A7 Pro",
-      "textoTts": "Rédmi A sete Pró",
-      "arquivo": "audio/vozes/redmi-a7-pro.ogg",
+      "texto": "Parcelado em 6 meses!",
+      "textoTts": "Parcelado em seis meses!",
+      "arquivo": "audio/vozes/parcelado-em-6-meses.ogg",
       "voz": "gemini_fola",
       "idioma": "pt-BR",
       "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 10262
+      "bytes": 13446
     },
     {
-      "texto": "Redmi Note 15 Pro",
-      "textoTts": "Rédmi Nóti quinze Pró",
-      "arquivo": "audio/vozes/redmi-note-15-pro.ogg",
+      "texto": "Parcelado em 9 meses!",
+      "textoTts": "Parcelado em nove meses!",
+      "arquivo": "audio/vozes/parcelado-em-9-meses.ogg",
       "voz": "gemini_fola",
       "idioma": "pt-BR",
       "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 10122
+      "bytes": 11087
+    },
+    {
+      "texto": "Parcelado em 12 meses!",
+      "textoTts": "Parcelado em doze meses!",
+      "arquivo": "audio/vozes/parcelado-em-12-meses.ogg",
+      "voz": "gemini_fola",
+      "idioma": "pt-BR",
+      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
+      "bytes": 11006
+    },
+    {
+      "texto": "Simulação Android!",
+      "textoTts": "Simulação Ândroide!",
+      "arquivo": "audio/vozes/simulacao-android.ogg",
+      "voz": "gemini_fola",
+      "idioma": "pt-BR",
+      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
+      "bytes": 10418
+    },
+    {
+      "texto": "Simulação Apple!",
+      "textoTts": "Simulação Épou!",
+      "arquivo": "audio/vozes/simulacao-apple.ogg",
+      "voz": "gemini_fola",
+      "idioma": "pt-BR",
+      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
+      "bytes": 7002
+    },
+    {
+      "texto": "Honor Play 20A",
+      "textoTts": "Honor Plei vinte A",
+      "arquivo": "audio/vozes/honor-play-20a.ogg",
+      "voz": "gemini_fola",
+      "idioma": "pt-BR",
+      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
+      "bytes": 9368
+    },
+    {
+      "texto": "Honor X5C",
+      "textoTts": "Honor xis cinco cê",
+      "arquivo": "audio/vozes/honor-x5c.ogg",
+      "voz": "gemini_fola",
+      "idioma": "pt-BR",
+      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
+      "bytes": 9859
+    },
+    {
+      "texto": "Honor X5C Plus",
+      "textoTts": "Honor xis cinco cê plús",
+      "arquivo": "audio/vozes/honor-x5c-plus.ogg",
+      "voz": "gemini_fola",
+      "idioma": "pt-BR",
+      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
+      "bytes": 11750
+    },
+    {
+      "texto": "Honor X7D",
+      "textoTts": "Honor xis sete dê",
+      "arquivo": "audio/vozes/honor-x7d.ogg",
+      "voz": "gemini_fola",
+      "idioma": "pt-BR",
+      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
+      "bytes": 9099
     },
     {
       "texto": "Samsung A07",
-      "textoTts": "Sâmsung A zero sete",
+      "textoTts": "Sansung A zero sete",
       "arquivo": "audio/vozes/samsung-a07.ogg",
       "voz": "gemini_fola",
       "idioma": "pt-BR",
       "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 14081
+      "bytes": 9602
     },
     {
       "texto": "Samsung A17",
-      "textoTts": "Sâmsung A dezessete",
+      "textoTts": "Sansung A dezessete",
       "arquivo": "audio/vozes/samsung-a17.ogg",
       "voz": "gemini_fola",
       "idioma": "pt-BR",
       "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
-      "bytes": 9892
+      "bytes": 11019
+    },
+    {
+      "texto": "Redmi A7 Pro",
+      "textoTts": "Rédimê A sete Pró",
+      "arquivo": "audio/vozes/redmi-a7-pro.ogg",
+      "voz": "gemini_fola",
+      "idioma": "pt-BR",
+      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
+      "bytes": 10288
+    },
+    {
+      "texto": "Redmi Note 15 Pro",
+      "textoTts": "Rédimê Nóti quinze Pró",
+      "arquivo": "audio/vozes/redmi-note-15-pro.ogg",
+      "voz": "gemini_fola",
+      "idioma": "pt-BR",
+      "estilo": "tom natural, claro, alegre e entusiasmado, com sotaque brasileiro bem marcado, pronúncia brasileira em todas as palavras, inclusive marcas, sem sotaque inglês",
+      "bytes": 8752
     }
   ]
 }

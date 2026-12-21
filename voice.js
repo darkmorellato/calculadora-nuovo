@@ -3,20 +3,50 @@
  *
  * Política:
  * - Voz única: Fola (Gemini TTS 3.8 Flash-Lite), pt-BR, entusiasmada.
- * - Sempre ativa, sem opções de troca ou desligamento.
+ * - Ativa por padrão em toda abertura; botão discreto permite desligar/ligar na sessão.
+ * - Sem opções de troca de voz/tom.
  * - Usa exclusivamente os arquivos locais versionados em audio/vozes/.
  * - Se a fala ainda não tiver áudio no catálogo, a personagem se anima em silêncio.
  */
 (function () {
     'use strict';
 
-    const MANIFEST_URL = 'audio/vozes/manifest.json?v=4';
+    const MANIFEST_URL = 'audio/vozes/manifest.json?v=6';
 
     const audiosPorTexto = new Map();
     let manifestoPromise = null;
 
     let falaToken = 0;
     let audioAtual = null;
+    let vozAtiva = true;
+
+    const btnVoz = document.getElementById('btnAlternarVozAthina');
+    const iconeVozAtivo = document.getElementById('iconeVozAtiva');
+    const iconeVozMudo = document.getElementById('iconeVozMuda');
+    if (btnVoz) {
+        btnVoz.addEventListener('click', () => {
+            vozAtiva = !vozAtiva;
+            if (!vozAtiva) {
+                falaToken += 1;
+                pararAudio();
+            } else {
+                audioDesbloqueado = true;
+            }
+            atualizarBotaoVoz();
+        });
+    }
+
+    function atualizarBotaoVoz() {
+        if (!btnVoz) return;
+        btnVoz.setAttribute('aria-pressed', String(vozAtiva));
+        btnVoz.title = vozAtiva ? 'Desativar voz da Athina' : 'Ativar voz da Athina';
+        btnVoz.setAttribute('aria-label', btnVoz.title);
+        btnVoz.classList.toggle('text-teal-700', vozAtiva);
+        btnVoz.classList.toggle('text-slate-400', !vozAtiva);
+        if (iconeVozAtivo) iconeVozAtivo.classList.toggle('hidden', !vozAtiva);
+        if (iconeVozMudo) iconeVozMudo.classList.toggle('hidden', vozAtiva);
+    }
+    atualizarBotaoVoz();
 
     let audioDesbloqueado = !(
         typeof navigator !== 'undefined' &&
@@ -86,8 +116,8 @@
             iniciarVisual(texto, opcoes);
         };
 
-        // Enquanto o navegador não permitiu áudio, garante apenas a animação.
-        if (!audioDesbloqueado) {
+        // Voz desligada pelo botão ou áudio ainda bloqueado: mantém só a animação.
+        if (!vozAtiva || !audioDesbloqueado) {
             visualEmSilencio();
             return;
         }
@@ -162,10 +192,10 @@
 
     window.AthinaVoice = {
         falar,
-        estaAtiva: () => true,
+        estaAtiva: () => vozAtiva,
         temAudio: (texto) => audiosPorTexto.has(texto),
         estado: () => ({
-            ativa: true,
+            ativa: vozAtiva,
             modo: 'local-fixo',
             voz: 'gemini_fola',
             idioma: 'pt-BR',

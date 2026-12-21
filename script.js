@@ -355,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (!isInitial) {
             falarAthina(
-                plataforma === 'Apple' ? 'Aba Apple ativada!' : 'Aba Android ativada!',
+                plataforma === 'Apple' ? 'Simulação Apple!' : 'Simulação Android!',
                 {
                     tom: plataforma === 'Apple' ? 'apple' : 'android',
                     gesto: 'explicando',
@@ -2087,7 +2087,7 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
         numeroParcelasInput.addEventListener('change', () => {
             const opt = numeroParcelasInput.options[numeroParcelasInput.selectedIndex];
             if (opt) {
-                falarAthina(`Prazo de ${opt.textContent}!`, {
+                falarAthina(`Parcelado em ${opt.textContent}!`, {
                     tom: 'info',
                     gesto: 'explicando',
                     prioridade: 1
