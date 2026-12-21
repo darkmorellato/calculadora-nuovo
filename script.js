@@ -899,6 +899,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Armazena dados da última simulação realizada
     let ultimoCalculo = null;
+    let athinaCalcTimer = null;
 
     /**
      * Formata um número para o padrão brasileiro (ex: 1250.5 -> "1.250,50")
@@ -1272,6 +1273,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (limparBtn) {
         limparBtn.addEventListener('click', () => {
+            clearTimeout(athinaCalcTimer);
+            athinaCalcTimer = null;
             limparFormularioEResultados();
             atualizarOpcoesParcelas();
             falarAthina('Tudo limpo! Vamos de novo?', {
@@ -1289,18 +1292,29 @@ document.addEventListener('DOMContentLoaded', () => {
             const temResultado =
                 ultimoCalculo && totalFinanciamentoSpan && totalFinanciamentoSpan.textContent.trim() !== 'R$ 0,00';
             if (temResultado) {
-                falarAthina(
-                    `Ficou ${ultimoCalculo.prazoLabel} de R$ ${formatNumber(ultimoCalculo.valorParcela)}/mês!`,
-                    {
-                        tom: 'sucesso',
-                        gesto: 'sucesso',
-                        prioridade: 2,
-                        duracao: 4000
-                    }
-                );
-                if (window.Athina && pagamentoParcelaSpan) {
-                    window.Athina.olharPara(pagamentoParcelaSpan, 2.0);
+                if (window.Athina && typeof window.Athina.pensar === 'function') {
+                    window.Athina.pensar(0.95);
                 }
+                clearTimeout(athinaCalcTimer);
+                athinaCalcTimer = setTimeout(() => {
+                    athinaCalcTimer = null;
+                    if (!ultimoCalculo) return;
+                    falarAthina(
+                        `Ficou ${ultimoCalculo.prazoLabel} de R$ ${formatNumber(ultimoCalculo.valorParcela)}/mês!`,
+                        {
+                            tom: 'sucesso',
+                            gesto: 'sucesso',
+                            prioridade: 2,
+                            duracao: 4000
+                        }
+                    );
+                    if (window.Athina && pagamentoParcelaSpan) {
+                        window.Athina.olharPara(pagamentoParcelaSpan, 2.0);
+                    }
+                    if (window.Athina && typeof window.Athina.celebrar === 'function') {
+                        window.Athina.celebrar({ quantidade: 20, intensidade: 1.05 });
+                    }
+                }, 620);
             } else {
                 const semPreco = !(parseCurrency(precoCelularInput ? precoCelularInput.value : '') > 0);
                 falarAthina(semPreco ? 'Faltou o preço do celular!' : 'Confira os dados da simulação!', {
@@ -1677,6 +1691,9 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
                     gesto: 'sucesso',
                     prioridade: 3
                 });
+                if (window.Athina && typeof window.Athina.celebrar === 'function') {
+                    window.Athina.celebrar({ quantidade: 18, intensidade: 0.95 });
+                }
                 const originalContent = copiarResumoBtn.innerHTML;
                 copiarResumoBtn.innerHTML = `
                     <span class="btn-resumo-icon sucesso" aria-hidden="true">
@@ -1719,6 +1736,9 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
                     gesto: 'sucesso',
                     prioridade: 2
                 });
+                if (window.Athina && typeof window.Athina.celebrar === 'function') {
+                    window.Athina.celebrar({ quantidade: 12, intensidade: 0.78 });
+                }
                 const originalIcon = copiarTotalBtn.innerHTML;
                 copiarTotalBtn.innerHTML = `
                     <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1804,17 +1824,162 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
     }
 
     function falarAthina(texto, opcoes = {}) {
-        if (window.Athina && typeof window.Athina.falar === 'function') {
-            window.Athina.falar(texto, opcoes);
+        const executarVisual = () => {
+            if (window.Athina && typeof window.Athina.falar === 'function') {
+                window.Athina.falar(texto, opcoes);
+                return;
+            }
+            if (!athinaBubble || !athinaFala) return;
+            const duracao = typeof opcoes.duracao === 'number' ? opcoes.duracao : 2600;
+            athinaFala.textContent = texto;
+            athinaBubble.classList.add('visivel');
+            clearTimeout(athinaFallbackTimer);
+            athinaFallbackTimer = setTimeout(() => athinaBubble.classList.remove('visivel'), duracao);
+        };
+
+        if (
+            window.AthinaVoice &&
+            typeof window.AthinaVoice.estaAtiva === 'function' &&
+            window.AthinaVoice.estaAtiva()
+        ) {
+            if (window.Athina && typeof window.Athina.prepararBalao === 'function') {
+                window.Athina.prepararBalao(texto, opcoes.tom || 'info');
+            }
+            window.AthinaVoice.falar(texto, opcoes);
             return;
         }
-        if (!athinaBubble || !athinaFala) return;
-        const duracao = typeof opcoes.duracao === 'number' ? opcoes.duracao : 2600;
-        athinaFala.textContent = texto;
-        athinaBubble.classList.add('visivel');
-        clearTimeout(athinaFallbackTimer);
-        athinaFallbackTimer = setTimeout(() => athinaBubble.classList.remove('visivel'), duracao);
+
+        executarVisual();
     }
+
+    // ── Dicas inteligentes após 20 s sem interação ──────────────────────────
+    let athinaIdleTimer = null;
+    let athinaIdleMostrado = false;
+    let athinaCampoDestaque = null;
+
+    function limparDestaqueSugestao() {
+        if (athinaCampoDestaque) {
+            athinaCampoDestaque.classList.remove('athina-campo-sugerido');
+            athinaCampoDestaque = null;
+        }
+    }
+
+    function destacarCampoSugerido(el, ms = 4200) {
+        limparDestaqueSugestao();
+        if (!el) return;
+        athinaCampoDestaque = el;
+        el.classList.add('athina-campo-sugerido');
+        setTimeout(() => {
+            if (athinaCampoDestaque === el) {
+                el.classList.remove('athina-campo-sugerido');
+                athinaCampoDestaque = null;
+            }
+        }, ms);
+    }
+
+    function agendarDicaIdle(ms = 20000) {
+        clearTimeout(athinaIdleTimer);
+        athinaIdleTimer = setTimeout(() => {
+            athinaIdleTimer = null;
+            sugerirProximoCampoIdle();
+        }, ms);
+    }
+
+    function sugerirProximoCampoIdle() {
+        if (athinaIdleMostrado || document.hidden) return;
+
+        const modalAberto =
+            (document.querySelector && document.querySelector('.message-box-overlay.active')) ||
+            (adminModal && adminModal.classList.contains('active')) ||
+            (popoverInfoPreco && !popoverInfoPreco.classList.contains('hidden'));
+        if (modalAberto) {
+            agendarDicaIdle(8000);
+            return;
+        }
+
+        const estadoAthina =
+            window.Athina && typeof window.Athina.estado === 'function' ? window.Athina.estado() : null;
+        if (estadoAthina && estadoAthina.falando) {
+            agendarDicaIdle(5000);
+            return;
+        }
+        if (athinaBubble && athinaBubble.classList.contains('visivel')) {
+            agendarDicaIdle(6000);
+            return;
+        }
+
+        const preco = parseCurrency(precoCelularInput ? precoCelularInput.value : '');
+        const entrada = parseCurrency(entradaInput ? entradaInput.value : '');
+        let dica = null;
+
+        if (!(preco > 0)) {
+            if (plataformaSelecionada === 'Android' && seletorModeloAndroid && !seletorModeloAndroid.value) {
+                dica = {
+                    texto: 'Escolha um modelo ou digite o preço!',
+                    alvo: seletorModeloAndroid,
+                    tom: 'info',
+                    gesto: 'explicando'
+                };
+            } else {
+                dica = {
+                    texto: 'Qual é o preço do celular?',
+                    alvo: precoCelularInput,
+                    tom: 'info',
+                    gesto: 'explicando'
+                };
+            }
+        } else if (plataformaSelecionada === 'Apple') {
+            const minEntrada = preco * 0.45;
+            if (!(entrada >= minEntrada - 0.001)) {
+                dica = {
+                    texto: 'Falta a entrada mínima de 45%!',
+                    alvo: entradaInput,
+                    tom: 'atencao',
+                    gesto: 'atencao'
+                };
+            }
+        } else if (!ultimoCalculo) {
+            dica = {
+                texto: 'Revise os valores para calcular.',
+                alvo: calcularBtn,
+                tom: 'info',
+                gesto: 'explicando'
+            };
+        }
+
+        if (!dica && cpfInput && cpfInput.value.trim() && !validarCPF(cpfInput.value)) {
+            dica = {
+                texto: 'Confere esse CPF antes de copiar?',
+                alvo: cpfInput,
+                tom: 'atencao',
+                gesto: 'atencao'
+            };
+        }
+        if (!dica) return;
+
+        athinaIdleMostrado = true;
+        destacarCampoSugerido(dica.alvo);
+        falarAthina(dica.texto, {
+            tom: dica.tom,
+            gesto: dica.gesto,
+            prioridade: 0,
+            duracao: 4200
+        });
+        if (window.Athina && typeof window.Athina.olharPara === 'function') {
+            window.Athina.olharPara(dica.alvo, 2.2);
+        }
+    }
+
+    function reiniciarDicaIdle() {
+        athinaIdleMostrado = false;
+        limparDestaqueSugestao();
+        agendarDicaIdle(20000);
+    }
+
+    ['pointerdown', 'keydown', 'input', 'focusin'].forEach((evento) => {
+        document.addEventListener(evento, reiniciarDicaIdle, { passive: true, capture: true });
+    });
+    agendarDicaIdle(20000);
 
     // Dicas contextuais com dados reais ao clicar na Athina
     if (window.Athina && typeof window.Athina.definirContexto === 'function') {

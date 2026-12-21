@@ -1,0 +1,261 @@
+{
+  "versao": 1,
+  "vozPadrao": "gemini_fola",
+  "estiloBase": "natural, claro, acolhedor e sorridente",
+  "provider": "google/gemini-3.8-flash-lite-tts",
+  "geradoEm": "2026-12-21T10:17:53.445Z",
+  "clipes": [
+    {
+      "texto": "Bom dia! Vamos simular?",
+      "tom": "saudacao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, alegre, acolhedora e sorridente",
+      "arquivo": "audio/vozes/bom-dia-vamos-simular-saudacao.ogg",
+      "bytes": 8207,
+      "sha256": "c7ee8ca9d71d8e7943a1b86af2fa6e2bce4a58ba45b295ba717c05846d4df346"
+    },
+    {
+      "texto": "Boa tarde! Vamos simular?",
+      "tom": "saudacao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, alegre, acolhedora e sorridente",
+      "arquivo": "audio/vozes/boa-tarde-vamos-simular-saudacao.ogg",
+      "bytes": 9224,
+      "sha256": "6ac91f5924888080b6ff71d3e4458aaa59afce26ef5f4df430c046e90bf0785f"
+    },
+    {
+      "texto": "Boa noite! Vamos simular?",
+      "tom": "saudacao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, alegre, acolhedora e sorridente",
+      "arquivo": "audio/vozes/boa-noite-vamos-simular-saudacao.ogg",
+      "bytes": 9602,
+      "sha256": "44d6880ad62490d52691cca32a003c272830c62b667ebdb4e840be91b3805dab"
+    },
+    {
+      "texto": "Aba Apple ativada!",
+      "tom": "apple",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente",
+      "arquivo": "audio/vozes/aba-apple-ativada-apple.ogg",
+      "bytes": 7502,
+      "sha256": "4486926cb6ed32c3756c561d58b0cf1ad73b35ac365a887944d1fd995ecbf882"
+    },
+    {
+      "texto": "Aba Android ativada!",
+      "tom": "android",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente",
+      "arquivo": "audio/vozes/aba-android-ativada-android.ogg",
+      "bytes": 10465,
+      "sha256": "c35fc010c143cdb4888cc4dadd4d05fa34c2574425be526d39703aac2af38a16"
+    },
+    {
+      "texto": "Regras Apple: teto R$ 6.000 e mín. 45%!",
+      "tom": "info",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, clara, didática e acolhedora",
+      "arquivo": "audio/vozes/regras-apple-teto-r-6-000-e-min-45-info.ogg",
+      "bytes": 21043,
+      "sha256": "9e6d2210785bf3e9e93cf3666d2af2b30840ad29903fef15b62a8e596582b029"
+    },
+    {
+      "texto": "CPF válido!",
+      "tom": "sucesso",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, animada, comemorando com entusiasmo",
+      "arquivo": "audio/vozes/cpf-valido-sucesso.ogg",
+      "bytes": 9583,
+      "sha256": "154cdbdc4c5d9042c9fbdcb005724cc6327ee2fcc51454502deb57a6ea7b302c"
+    },
+    {
+      "texto": "Confere esse CPF?",
+      "tom": "erro",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, preocupada, gentil e cuidadosa",
+      "arquivo": "audio/vozes/confere-esse-cpf-erro.ogg",
+      "bytes": 8816,
+      "sha256": "df6926dc67e8ea6b2bdafeb55a4510f68d4f0953d1b5dcd47621c63694f09c36"
+    },
+    {
+      "texto": "Ajustei p/ entrada mínima!",
+      "tom": "atencao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, atenciosa, calma e gentil",
+      "arquivo": "audio/vozes/ajustei-p-entrada-minima-atencao.ogg",
+      "bytes": 10147,
+      "sha256": "277e7628c5ef5773b1d531adb87809744a1a648bfeb5f4005bd901e7fd43271e"
+    },
+    {
+      "texto": "Entrada definida!",
+      "tom": "neutro",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, natural, clara e tranquila",
+      "arquivo": "audio/vozes/entrada-definida-neutro.ogg",
+      "bytes": 7251,
+      "sha256": "fbe7641b6e9dab50508e4573127737d76b3fbb61cc2ebec9619d940b2feb4d1b"
+    },
+    {
+      "texto": "Entrada mínima Apple: 45%!",
+      "tom": "atencao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, atenciosa, calma e gentil",
+      "arquivo": "audio/vozes/entrada-minima-apple-45-atencao.ogg",
+      "bytes": 13476,
+      "sha256": "37be9cca4f8396cac947ecfadac478b56532189a03e45e7a2b8463f25cf41dee"
+    },
+    {
+      "texto": "Informe o preço primeiro!",
+      "tom": "atencao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, atenciosa, calma e gentil",
+      "arquivo": "audio/vozes/informe-o-preco-primeiro-atencao.ogg",
+      "bytes": 7290,
+      "sha256": "eaa6bde33ec9178f49213184983f63938524a10f94b31f3a5d7be4a022ac581e"
+    },
+    {
+      "texto": "Tudo limpo! Vamos de novo?",
+      "tom": "saudacao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, alegre, acolhedora e sorridente",
+      "arquivo": "audio/vozes/tudo-limpo-vamos-de-novo-saudacao.ogg",
+      "bytes": 11937,
+      "sha256": "53cfee575f753a5edbdf738728715f0d9f158b1bb07964acbbb928fbc77b7e94"
+    },
+    {
+      "texto": "Faltou o preço do celular!",
+      "tom": "atencao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, atenciosa, calma e gentil",
+      "arquivo": "audio/vozes/faltou-o-preco-do-celular-atencao.ogg",
+      "bytes": 9988,
+      "sha256": "762b3c5fe63ace77941bdcca20dad3b540325cda22be8194667c36ee98a919dc"
+    },
+    {
+      "texto": "Confira os dados da simulação!",
+      "tom": "atencao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, atenciosa, calma e gentil",
+      "arquivo": "audio/vozes/confira-os-dados-da-simulacao-atencao.ogg",
+      "bytes": 11505,
+      "sha256": "564be07f4d6d94adb9a6a7e8c14df0e6ba016ff9d00f7f750834621bfad87a27"
+    },
+    {
+      "texto": "Resumo copiado p/ Paymobi!",
+      "tom": "sucesso",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, animada, comemorando com entusiasmo",
+      "arquivo": "audio/vozes/resumo-copiado-p-paymobi-sucesso.ogg",
+      "bytes": 11099,
+      "sha256": "dcc2bd2330896c57a49ce1bceefc6e69c04b90cf874dc7f3b03dcf39aa069ddf"
+    },
+    {
+      "texto": "Valor do total copiado!",
+      "tom": "sucesso",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, animada, comemorando com entusiasmo",
+      "arquivo": "audio/vozes/valor-do-total-copiado-sucesso.ogg",
+      "bytes": 11442,
+      "sha256": "c94ae442dc3517589d385a11438ece0d0d7fbb51b93d46e16f23303df8211d97"
+    },
+    {
+      "texto": "Quer copiar o resumo pra Paymobi?",
+      "tom": "info",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, clara, didática e acolhedora",
+      "arquivo": "audio/vozes/quer-copiar-o-resumo-pra-paymobi-info.ogg",
+      "bytes": 11604,
+      "sha256": "5cda471a0cb0b855a0ec58351f57061c03efadc677e495f44b9f60eb74bbc37e"
+    },
+    {
+      "texto": "Escolha um modelo ou digite o preço!",
+      "tom": "info",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, clara, didática e acolhedora",
+      "arquivo": "audio/vozes/escolha-um-modelo-ou-digite-o-preco-info.ogg",
+      "bytes": 12975,
+      "sha256": "fc1dc2a66d4920df9a6c18ac0b6de814eaa60e7a4113111bf1a8809ce741e5a4"
+    },
+    {
+      "texto": "Qual é o preço do celular?",
+      "tom": "info",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, clara, didática e acolhedora",
+      "arquivo": "audio/vozes/qual-e-o-preco-do-celular-info.ogg",
+      "bytes": 6941,
+      "sha256": "b1751cfbded44b18f9abc61ec2408ed232169346c342f1f539aff081f2c2b0e4"
+    },
+    {
+      "texto": "Falta a entrada mínima de 45%!",
+      "tom": "atencao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, atenciosa, calma e gentil",
+      "arquivo": "audio/vozes/falta-a-entrada-minima-de-45-atencao.ogg",
+      "bytes": 14848,
+      "sha256": "52c4b6acd0017c2d6316171ec530d86bee389fcdc30836bbcbd825a8f65100d4"
+    },
+    {
+      "texto": "Revise os valores para calcular.",
+      "tom": "info",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, clara, didática e acolhedora",
+      "arquivo": "audio/vozes/revise-os-valores-para-calcular-info.ogg",
+      "bytes": 9963,
+      "sha256": "c0cb15104164b592c8177969656598d4ecd217270c583750e814289373ad5695"
+    },
+    {
+      "texto": "Confere esse CPF antes de copiar?",
+      "tom": "atencao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, atenciosa, calma e gentil",
+      "arquivo": "audio/vozes/confere-esse-cpf-antes-de-copiar-atencao.ogg",
+      "bytes": 12221,
+      "sha256": "b957567d91e3e8a833e21adcf2b036e6224b577b7937284e00620115669e1701"
+    },
+    {
+      "texto": "Apple: máx. R$ 6.000 e mín. 45%!",
+      "tom": "info",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, clara, didática e acolhedora",
+      "arquivo": "audio/vozes/apple-max-r-6-000-e-min-45-info.ogg",
+      "bytes": 19490,
+      "sha256": "0730b18a699c7e08de57ffda9ec821d6a2ddf514872702ab2b7e4b7c1692dc2f"
+    },
+    {
+      "texto": "Escolha um modelo Android!",
+      "tom": "android",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente",
+      "arquivo": "audio/vozes/escolha-um-modelo-android-android.ogg",
+      "bytes": 8185,
+      "sha256": "a9336893e5d87e0c7101b1c565b45a3a4ef6139e28b3a78b5bb7ed0ef5c00549"
+    },
+    {
+      "texto": "Preencha preço e entrada p/ simular!",
+      "tom": "saudacao",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, alegre, acolhedora e sorridente",
+      "arquivo": "audio/vozes/preencha-preco-e-entrada-p-simular-saudacao.ogg",
+      "bytes": 11206,
+      "sha256": "24a5a07d5e20b13308664c2481d57cd9ae74ebc8b371a79acf2ff0e340ea4624"
+    },
+    {
+      "texto": "Voz da Athina ativada!",
+      "tom": "sucesso",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, animada, comemorando com entusiasmo",
+      "arquivo": "audio/vozes/voz-da-athina-ativada-sucesso.ogg",
+      "bytes": 13808,
+      "sha256": "0234466f89b9c33309bff9a6dfea068606acf67f89b033b2e90d386719a7f79c"
+    },
+    {
+      "texto": "Oi! Aqui é a Athina. Voz conectada com sucesso!",
+      "tom": "sucesso",
+      "voz": "gemini_fola",
+      "estilo": "natural, claro, acolhedor e sorridente, animada, comemorando com entusiasmo",
+      "arquivo": "audio/vozes/oi-aqui-e-a-athina-voz-conectada-com-sucesso-sucesso.ogg",
+      "bytes": 20521,
+      "sha256": "73af61644f7b3e91145be95ad16d7936888b6a05e2bcb463e7da3ad1af7b4c94"
+    }
+  ]
+}

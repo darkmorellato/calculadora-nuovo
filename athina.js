@@ -70,6 +70,7 @@
         saudacao: { r: 34,  g: 211, b: 238, glow: 0.30, rim: 0.56, led: '#22d3ee' },
         neutro:   { r: 23,  g: 135, b: 159, glow: 0.22, rim: 0.42, led: '#22d3ee' },
         info:     { r: 56,  g: 189, b: 248, glow: 0.26, rim: 0.50, led: '#38bdf8' },
+        pensando: { r: 99,  g: 102, b: 241, glow: 0.28, rim: 0.52, led: '#818cf8' },
         sucesso:  { r: 16,  g: 185, b: 129, glow: 0.34, rim: 0.62, led: '#34d399' },
         atencao:  { r: 245, g: 158, b: 11,  glow: 0.30, rim: 0.54, led: '#fbbf24' },
         erro:     { r: 244, g: 63,  b: 94,  glow: 0.32, rim: 0.58, led: '#fb7185' },
@@ -257,6 +258,7 @@
 
         const sBrowY = createSpring(-0.6, 115, 13);
         const sBrowTilt = createSpring(0.15, 110, 12.5);
+        const sBrowAsym = createSpring(0, 100, 12.5);
 
         const sHairTop = createSpring(0, 44, 6.8);
         const sHairTip = createSpring(0, 28, 5.0);
@@ -376,6 +378,17 @@
                 sHairTop.velocity += 16;
                 sHandLift.velocity -= 24;
                 sHandAngle.velocity -= 24;
+            } else if (activeGesture === 'pensando') {
+                gestureDuration = 1.25;
+                sHeadRot.velocity += 20;
+                sHeadY.velocity -= 12;
+                sHeadX.velocity += 12;
+                sBrowY.velocity -= 14;
+                sBrowTilt.velocity += 10;
+                sBrowAsym.velocity += 28;
+                sHandLift.velocity -= 18;
+                sHandAngle.velocity -= 20;
+                sHairTop.velocity += 10;
             } else if (activeGesture === 'pronta') {
                 gestureDuration = 0.72;
                 sHeadY.velocity -= 18;
@@ -540,6 +553,7 @@
 
             let targetBrowY = (hoveringMascot ? -1.4 : -0.5) + speakAmp * -1.0;
             let targetBrowTilt = hoveringMascot ? 0.38 : 0.14;
+            let targetBrowAsym = 0;
             let targetSquint = hoveringMascot ? 0.35 : (isConcerned ? 0.0 : 0.16);
             let targetSmile = isConcerned ? 0.0 : (hoveringMascot ? 1.0 : 0.94);
 
@@ -587,6 +601,19 @@
                     targetSmile = 0.15;
                     targetHandLift += -2.8 * hold;
                     targetHandAngle += -3.4 * hold;
+                } else if (activeGesture === 'pensando') {
+                    const hold = Math.sin(p * Math.PI);
+                    const fidget = Math.sin(p * Math.PI * 5) * (1 - p * 0.5);
+                    targetHeadRot += 3.4 * hold;
+                    targetHeadY += -1.8 * hold;
+                    targetHeadX += 1.4 * hold;
+                    targetBrowY += -1.8 * hold;
+                    targetBrowTilt += 0.75 * hold;
+                    targetBrowAsym = 2.2 * hold;
+                    targetSquint += 0.25 * hold;
+                    targetSmile = 0.12;
+                    targetHandLift += -2.2 * hold;
+                    targetHandAngle += fidget * 2.4 * hold;
                 } else if (activeGesture === 'pronta') {
                     const readyCurve = Math.sin(p * Math.PI);
                     targetHeadY += -1.6 * readyCurve;
@@ -654,6 +681,7 @@
 
             sBrowY.target = clamp(targetBrowY, -2.6, 2.0);
             sBrowTilt.target = clamp(targetBrowTilt, -1, 1);
+            sBrowAsym.target = clamp(targetBrowAsym, -0.5, 2.6);
 
             sHandAngle.target = clamp(targetHandAngle, -6.0, 5.5);
             sHandLift.target = clamp(targetHandLift, -4.0, 1.0);
@@ -676,6 +704,7 @@
             stepSpring(sSmile, dt);
             stepSpring(sBrowY, dt);
             stepSpring(sBrowTilt, dt);
+            stepSpring(sBrowAsym, dt);
             stepSpring(sHairTop, dt);
             stepSpring(sHairTip, dt);
             stepSpring(sCurl, dt);
@@ -801,6 +830,7 @@
         function drawEyebrows(targetCtx) {
             const by = reducedMotion ? -0.5 : sBrowY.value;
             const tilt = reducedMotion ? 0.14 : sBrowTilt.value;
+            const asym = reducedMotion ? 0 : sBrowAsym.value;
 
             targetCtx.save();
             targetCtx.translate(BROW_L_PIVOT.x, BROW_L_PIVOT.y + by);
@@ -810,7 +840,7 @@
             targetCtx.restore();
 
             targetCtx.save();
-            targetCtx.translate(BROW_R_PIVOT.x, BROW_R_PIVOT.y + by);
+            targetCtx.translate(BROW_R_PIVOT.x, BROW_R_PIVOT.y + by - asym);
             targetCtx.rotate(((-tilt * 4.4) * Math.PI) / 180);
             targetCtx.translate(-BROW_R_PIVOT.x, -BROW_R_PIVOT.y);
             drawSprite(targetCtx, 'sobrancelhaDir');
@@ -818,6 +848,13 @@
         }
 
         function drawMouth(targetCtx) {
+            // Expressão pensativa: lábios levemente entreabertos e sem sorriso
+            if (activeGesture === 'pensando' && mouthValue <= 0.04) {
+                targetCtx.globalAlpha = 0.86;
+                drawSprite(targetCtx, 'bocaMeio');
+                targetCtx.globalAlpha = 1;
+                return;
+            }
             // Em repouso ou entre sílabas: aplica o sorriso acolhedor (desaparece em erro/atenção)
             const smileAlpha = reducedMotion ? 0.94 : clamp(sSmile.value, 0, 1);
             if (mouthValue <= 0.04) {
@@ -1122,9 +1159,61 @@
             }
         }
 
+        function prepararBalao(texto, tom = 'info') {
+            if (!texto || !bubble || !speechEl) return;
+            speechEl.textContent = texto;
+            setMascotToneClass(TONE_PALETTES[tom] ? tom : 'info');
+            bubble.classList.add('visivel');
+            clearTimeout(bubbleHideTimer);
+            bubbleHideTimer = setTimeout(() => {
+                bubble.classList.remove('visivel');
+                lastPriority = 0;
+            }, 9000);
+        }
+
+        function pensar(duracaoSeg = 1.25) {
+            triggerGesture('pensando', 'pensando');
+            if (reducedMotion) return;
+            gestureDuration = clamp(Number(duracaoSeg) || 1.25, 0.6, 3.0);
+            lookTargetX = 0.62;
+            lookTargetY = -0.52;
+            focusLockTimer = gestureDuration;
+        }
+
+        function celebrar(opcoes = {}) {
+            if (reducedMotion) return;
+            const layer = document.getElementById('athinaParticulas') || mascot.querySelector('.athina-particulas');
+            if (!layer) return;
+            const quantidade = clamp(Number(opcoes.quantidade) || 18, 6, 30);
+            const intensidade = clamp(Number(opcoes.intensidade) || 1, 0.55, 1.45);
+            const cores = Array.isArray(opcoes.cores) && opcoes.cores.length
+                ? opcoes.cores
+                : ['#34d399', '#22d3ee', '#fbbf24', '#a7f3d0', '#ffffff', '#60a5fa'];
+
+            for (let i = 0; i < quantidade; i++) {
+                const p = document.createElement('span');
+                p.className = 'athina-particula';
+                const angulo = ((-158 + Math.random() * 136) * Math.PI) / 180;
+                const distancia = (42 + Math.random() * 88) * intensidade;
+                p.style.setProperty('--px', `${(Math.cos(angulo) * distancia).toFixed(1)}px`);
+                p.style.setProperty('--py', `${(Math.sin(angulo) * distancia).toFixed(1)}px`);
+                p.style.setProperty('--rot', `${(Math.random() * 420 - 210).toFixed(0)}deg`);
+                p.style.setProperty('--dur', `${(650 + Math.random() * 650).toFixed(0)}ms`);
+                p.style.setProperty('--delay', `${(Math.random() * 140).toFixed(0)}ms`);
+                p.style.setProperty('--size', `${(4 + Math.random() * 5).toFixed(1)}px`);
+                p.style.setProperty('--cor', cores[Math.floor(Math.random() * cores.length)]);
+                p.style.setProperty('--escala', `${(0.85 + Math.random() * 0.65).toFixed(2)}`);
+                p.style.left = `${(42 + Math.random() * 26).toFixed(1)}%`;
+                p.style.top = `${(26 + Math.random() * 30).toFixed(1)}%`;
+                layer.appendChild(p);
+                setTimeout(() => p.remove(), 1650);
+            }
+        }
+
         function falar(texto, opcoes = {}) {
             if (!texto) return;
             const agora = performance.now();
+            const manterBalao = Boolean(opcoes.manterBalao);
             const tom = opcoes.tom || 'neutro';
             const gesto =
                 opcoes.gesto ||
@@ -1143,7 +1232,7 @@
                     : clamp(1900 + String(texto).length * 46, 2500, 5000);
             const prioridade = typeof opcoes.prioridade === 'number' ? opcoes.prioridade : 1;
 
-            if (prioridade < lastPriority && agora - lastBubbleTime < 950) {
+            if (!manterBalao && prioridade < lastPriority && agora - lastBubbleTime < 950) {
                 return;
             }
             lastBubbleTime = agora;
@@ -1152,9 +1241,13 @@
             speechEl.textContent = texto;
             setMascotToneClass(tom);
 
-            bubble.classList.remove('visivel');
-            void bubble.offsetWidth;
-            bubble.classList.add('visivel');
+            if (!manterBalao) {
+                bubble.classList.remove('visivel');
+                void bubble.offsetWidth;
+                bubble.classList.add('visivel');
+            } else {
+                bubble.classList.add('visivel');
+            }
 
             clearTimeout(bubbleHideTimer);
             bubbleHideTimer = setTimeout(() => {
@@ -1350,6 +1443,9 @@
 
         return {
             falar,
+            prepararBalao,
+            pensar,
+            celebrar,
             reagir,
             olharPara,
             definirPlataforma,

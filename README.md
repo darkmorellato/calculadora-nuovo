@@ -18,6 +18,9 @@ Aplicação web desenvolvida para uso interno de colaboradores, permitindo simul
   - Piscadas em quadros, lip-sync por sílabas, olhar que acompanha o campo em foco, gestos de cabeça, sobrancelhas, cabelo e mão articulada.
   - Balão de fala reativo com mensagens contextuais sobre plataforma, modelo, preços, prazos, CPF, cálculo e cópia do resumo.
   - Clique na personagem para receber uma dica rápida; modo compacto no mobile/tablet e respeito a `prefers-reduced-motion`.
+  - **Voz opcional Gemini TTS 3.8 Flash-Lite:** botão de voz no topo da simulação com painel de configuração do Agent-Athina (URL, token administrativo, voz e estilo). A fala é sincronizada ao lip-sync e inclui reserva pela Web Speech API.
+  - **Dicas inteligentes:** após 20 s sem interação, a Athina sugere o próximo campo pendente e destaca o campo na tela.
+  - **Reações extras:** expressão pensativa ao calcular, partículas de comemoração no cálculo e nas cópias, além de gestos e entonações por contexto.
 - **Botão Limpar Dados:** botão discreto no topo da simulação que limpa todos os campos e resultados, mantendo a plataforma selecionada.
 - **Data do 1º Pagamento:** exibida automaticamente abaixo do Total do Financiamento com base na data atual do sistema e na regra do Calendário Paymobi (dias 10, 20 ou 30), sem campo editável.
 - **Seletor Visual de Parcelas:** trilho com bolinhas coloridas e animadas por prazo (6 meses em azul, 9 meses em amarelo e 12 meses em verde).
@@ -54,6 +57,21 @@ Aplicação web desenvolvida para uso interno de colaboradores, permitindo simul
   - O card principal da calculadora possui efeito **Frosted Glass** translúcido com desfoque profundo (`backdrop-filter`), reflexos de borda e sombra ambiental sobre a imagem de fundo `img/background.jpg`.
   - Todos os campos de preenchimento (inputs e caixas de dados) permanecem **100% sólidos em branco opaco**, sem transparência, garantindo legibilidade e contraste imediatos.
   - O botão de ação **"Calcular Valores"** e o card de destaque mensal adotam o tom **petrol teal metálico** do próprio plano de fundo com tipografia nítida em branco.
+
+---
+
+## 🔊 Voz opcional (Agent-Athina • Gemini TTS 3.8 Flash-Lite)
+
+A Athina pode narrar as falas com a mesma voz do projeto **Agent-Athina**:
+
+1. Clique no ícone de **Voz** (alto-falante) ao lado de “Limpar” e abra a engrenagem de configuração.
+2. Informe a **URL do Agent-Athina** (padrão `http://127.0.0.1:3001`) e o **token administrativo** (`ADMIN_SECRET`, o mesmo usado no painel).
+3. Escolha a voz (`gemini_fola` é o padrão), o estilo e clique em **Testar**.
+4. O backend do Agent-Athina precisa permitir a origem desta página (`ALLOWED_ORIGIN`) e estar com o serviço de TTS ativo.
+
+A integração usa o contrato Socket.IO do painel (`generate-tts-audio` / `tts-audio-generated`), com lip-sync sincronizado e reserva automática pela Web Speech API (pt-BR) caso o servidor não responda. O token fica apenas no `localStorage` do navegador.
+
+**Vozes salvas no projeto:** 28 falas fixas (saudações, avisos, confirmações e dicas) já estão geradas com o Gemini TTS 3.8 Flash-Lite e versionadas em `audio/vozes/` com um `manifest.json`. Elas funcionam mesmo sem token/backend. As falas dinâmicas geradas sob demanda (valores, modelos etc.) são guardadas automaticamente no cache persistente do navegador (IndexedDB, até 80 clipes) e reutilizadas offline.
 
 ---
 
