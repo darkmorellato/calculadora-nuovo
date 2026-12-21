@@ -102,6 +102,11 @@ body {
     outline: none !important;
 }
 
+.custom-input.input-error {
+    border-color: #e11d48 !important;
+    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.12) !important;
+}
+
 .custom-input::placeholder {
     color: #94a3b8 !important;
     opacity: 1 !important;
@@ -411,6 +416,396 @@ select.custom-input {
     font-variant-numeric: tabular-nums;
 }
 
+/* Atendente virtual Athina apoiada na borda reta do card (rig 2.5D em Canvas) */
+.athina-mascot {
+    --athina-accent: #167085;
+    --athina-accent-soft: rgba(34, 211, 238, 0.22);
+    --athina-dot: #22d3ee;
+    --athina-text: #0f5c6f;
+    --athina-shadow-scale: 1;
+    --athina-shadow-opacity: 0.48;
+    position: absolute;
+    left: clamp(150px, 15vw, 195px);
+    bottom: calc(100% - 1px);
+    height: clamp(160px, 20.5vh, 198px);
+    aspect-ratio: 453 / 554;
+    z-index: 20;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.athina-mascot[data-tom="sucesso"],
+.athina-mascot[data-tom="android"] {
+    --athina-accent: #059669;
+    --athina-accent-soft: rgba(16, 185, 129, 0.22);
+    --athina-dot: #10b981;
+    --athina-text: #065f46;
+}
+
+.athina-mascot[data-tom="atencao"] {
+    --athina-accent: #d97706;
+    --athina-accent-soft: rgba(245, 158, 11, 0.22);
+    --athina-dot: #f59e0b;
+    --athina-text: #92400e;
+}
+
+.athina-mascot[data-tom="erro"] {
+    --athina-accent: #e11d48;
+    --athina-accent-soft: rgba(244, 63, 94, 0.22);
+    --athina-dot: #f43f5e;
+    --athina-text: #9f1239;
+}
+
+.athina-mascot[data-tom="info"] {
+    --athina-accent: #0284c7;
+    --athina-accent-soft: rgba(56, 189, 248, 0.22);
+    --athina-dot: #38bdf8;
+    --athina-text: #0c4a6e;
+}
+
+.athina-mascot[data-tom="apple"] {
+    --athina-accent: #334155;
+    --athina-accent-soft: rgba(148, 163, 184, 0.26);
+    --athina-dot: #475569;
+    --athina-text: #0f172a;
+}
+
+.athina-trigger {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    overflow: hidden;
+    border-radius: 24px 24px 0 0;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.athina-trigger:hover {
+    transform: translateY(-1px);
+}
+
+.athina-trigger:active {
+    transform: translateY(0) scale(0.985);
+}
+
+.athina-trigger:focus-visible {
+    outline: 2px solid rgba(34, 211, 238, 0.85) !important;
+    outline-offset: 2px !important;
+}
+
+.athina-figure {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    filter:
+        drop-shadow(0 14px 18px rgba(2, 10, 25, 0.52))
+        drop-shadow(0 2px 4px rgba(2, 10, 25, 0.32));
+    transition: filter 0.3s ease;
+}
+
+.athina-mascot.falando .athina-figure {
+    filter:
+        drop-shadow(0 14px 18px rgba(2, 10, 25, 0.52))
+        drop-shadow(0 0 18px var(--athina-accent-soft));
+}
+
+.athina-canvas,
+.athina-img {
+    position: absolute;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+.athina-canvas {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.athina-fallback {
+    /* Mantém o fallback exatamente alinhado à área útil do canvas recortado em y=528 */
+    left: 6.18%;
+    top: 4.69%;
+    width: 87.64%;
+    height: 103.97%;
+    object-fit: cover;
+    object-position: top center;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+.athina-mascot.athina-canvas-pronta .athina-canvas {
+    opacity: 1;
+}
+
+.athina-mascot.athina-canvas-pronta .athina-fallback {
+    opacity: 0;
+}
+
+/* Sombra sutil de ancoragem e filete luminoso exatamente na borda do card (nunca sobre os braços!) */
+.athina-mascot::after {
+    content: '';
+    position: absolute;
+    left: 4%;
+    right: 16%;
+    bottom: -4px;
+    height: 8px;
+    border-radius: 999px;
+    background: radial-gradient(ellipse at center, rgba(2, 10, 25, 0.42), transparent 72%);
+    opacity: var(--athina-shadow-opacity);
+    transform: scaleX(var(--athina-shadow-scale));
+    filter: blur(3px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.athina-mascot::before {
+    content: '';
+    position: absolute;
+    left: 2%;
+    right: 14%;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--athina-dot), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.athina-mascot.falando::before {
+    opacity: 0.85;
+}
+
+/* Balão de fala amplo, limpo e livre do rabo de cavalo */
+.athina-bubble {
+    position: absolute;
+    left: calc(100% + 4px);
+    top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: 200px;
+    padding: 9px 14px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 249, 251, 0.95) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+        0 14px 28px -12px rgba(2, 10, 25, 0.52),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        0 0 18px -6px var(--athina-accent-soft),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    backdrop-filter: blur(14px) saturate(165%);
+    -webkit-backdrop-filter: blur(14px) saturate(165%);
+    color: var(--athina-text);
+    font-size: 12px;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    text-align: left;
+    text-wrap: balance;
+    opacity: 0;
+    transform: translateX(-4px) scale(0.95);
+    transform-origin: left center;
+    transition:
+        opacity 0.2s ease,
+        transform 0.28s cubic-bezier(0.34, 1.46, 0.64, 1),
+        color 0.2s ease,
+        box-shadow 0.25s ease;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 6;
+}
+
+.athina-bubble.visivel {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+}
+
+.athina-bubble::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    background: rgba(248, 252, 253, 0.97);
+    border-left: 1px solid rgba(15, 23, 42, 0.08);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    transform: translateY(-50%) rotate(45deg);
+    border-radius: 0 0 0 2px;
+    pointer-events: none;
+}
+
+#athinaFala {
+    min-width: 0;
+}
+
+.athina-status-dot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--athina-dot);
+    box-shadow: 0 0 0 3px var(--athina-accent-soft);
+}
+
+/* Indicador micro-equalizador compacto junto ao texto enquanto Athina fala */
+.athina-ondas {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    height: 12px;
+    flex-shrink: 0;
+    margin-left: 2px;
+}
+
+.athina-mascot.falando .athina-ondas {
+    display: inline-flex;
+}
+
+.athina-ondas i {
+    display: block;
+    width: 2px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--athina-dot);
+    animation: athinaOnda 0.62s ease-in-out infinite;
+}
+
+.athina-ondas i:nth-child(2) {
+    animation-delay: 0.14s;
+}
+
+.athina-ondas i:nth-child(3) {
+    animation-delay: 0.28s;
+}
+
+@keyframes athinaOnda {
+    0%, 100% { height: 3px; opacity: 0.55; }
+    50% { height: 10px; opacity: 1; }
+}
+
+/* Versão compacta viva no Mobile e Tablet (< 1024px) */
+@media (max-width: 1023px) {
+    .athina-mascot {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        height: auto;
+        width: 100%;
+        aspect-ratio: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+        pointer-events: auto;
+    }
+
+    .athina-mascot::before,
+    .athina-mascot::after {
+        display: none;
+    }
+
+    .athina-trigger {
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        border-radius: 999px;
+        overflow: hidden;
+        background: radial-gradient(circle at 30% 20%, #16485c 0%, #0b2233 72%, #071522 100%);
+        border: 2px solid var(--athina-dot);
+        box-shadow:
+            0 8px 18px -8px rgba(2, 10, 25, 0.65),
+            0 0 0 3px var(--athina-accent-soft);
+    }
+
+    .athina-figure {
+        filter: none;
+    }
+
+    .athina-mascot.falando .athina-figure {
+        filter: none;
+    }
+
+    .athina-mascot.falando .athina-trigger {
+        box-shadow:
+            0 8px 18px -6px rgba(2, 10, 25, 0.6),
+            0 0 0 4px var(--athina-accent-soft),
+            0 0 14px -2px var(--athina-dot);
+    }
+
+    .athina-fallback {
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 45% 22%;
+    }
+
+    .athina-bubble {
+        position: relative;
+        left: auto;
+        top: auto;
+        flex: 1;
+        min-width: 0;
+        width: auto;
+        max-width: none;
+        padding: 8px 12px;
+        border-radius: 14px 14px 14px 4px;
+        font-size: 12px;
+        opacity: 0.86;
+        transform: none;
+    }
+
+    .athina-bubble.visivel {
+        opacity: 1;
+        transform: none;
+    }
+
+    .athina-bubble::before {
+        left: -5px;
+        top: 50%;
+        bottom: auto;
+        transform: translateY(-50%) rotate(45deg);
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1120px) {
+    .athina-mascot {
+        left: 34px;
+        height: 164px;
+    }
+
+    .athina-bubble {
+        max-width: 118px;
+        top: 16px;
+        padding: 6px 10px;
+        gap: 6px;
+        font-size: 11px;
+    }
+}
+
+@media (min-width: 1024px) and (max-height: 780px) {
+    .athina-mascot {
+        height: 158px;
+    }
+}
+
 /* Nota de rodapé do resumo */
 .result-note {
     background: rgba(255, 255, 255, 0.6);
@@ -501,28 +896,64 @@ select.custom-input {
     opacity: 0.5 !important;
 }
 
-/* Botão Copiar Resumo em Vidro Puro */
+/* Botão Copiar Resumo */
 .btn-glass-resumo {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.9) 100%) !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 253, 250, 0.92) 100%) !important;
     backdrop-filter: blur(14px) saturate(180%);
     -webkit-backdrop-filter: blur(14px) saturate(180%);
-    border: 1px solid rgba(22, 112, 133, 0.28) !important;
+    border: 1px solid rgba(22, 112, 133, 0.35) !important;
     border-radius: 14px !important;
     color: #0f5c6f !important;
     box-shadow:
-        0 8px 20px -14px rgba(15, 23, 42, 0.35),
+        0 10px 22px -16px rgba(11, 63, 77, 0.55),
         inset 0 1px 0 rgba(255, 255, 255, 1) !important;
     transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
+.btn-resumo-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    color: #ffffff;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.28), transparent 50%),
+        linear-gradient(145deg, #17879f 0%, #0f5c6f 55%, #0a3946 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 6px 12px -7px rgba(11, 63, 77, 0.8);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-resumo-icon.sucesso {
+    background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.3), transparent 50%),
+        linear-gradient(145deg, #34d399 0%, #059669 100%);
+}
+
+.btn-resumo-arrow {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .btn-glass-resumo:hover {
-    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
-    border-color: rgba(22, 112, 133, 0.5) !important;
+    background: linear-gradient(180deg, #ffffff 0%, #ecfdf9 100%) !important;
+    border-color: rgba(22, 112, 133, 0.55) !important;
     color: #0b414f !important;
     box-shadow:
-        0 12px 24px -16px rgba(15, 23, 42, 0.45),
+        0 14px 26px -16px rgba(11, 63, 77, 0.55),
         inset 0 1px 0 rgba(255, 255, 255, 1) !important;
     transform: translateY(-1px) !important;
+}
+
+.btn-glass-resumo:hover .btn-resumo-icon {
+    transform: scale(1.06) rotate(-3deg);
+}
+
+.btn-glass-resumo:hover .btn-resumo-arrow {
+    transform: translateX(3px);
 }
 
 .btn-glass-resumo:active {
@@ -530,7 +961,7 @@ select.custom-input {
 }
 
 .btn-glass-resumo.copiado-sucesso {
-    background: linear-gradient(135deg, rgba(236, 253, 245, 0.92) 0%, rgba(209, 250, 229, 0.75) 100%) !important;
+    background: linear-gradient(135deg, rgba(236, 253, 245, 0.96) 0%, rgba(209, 250, 229, 0.82) 100%) !important;
     border-color: #10b981 !important;
     color: #065f46 !important;
 }

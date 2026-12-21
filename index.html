@@ -9,6 +9,8 @@
         <link rel="icon" type="image/png" href="img/favicon.png" />
         <link rel="shortcut icon" href="favicon.ico" />
         <link rel="apple-touch-icon" href="img/favicon-192x192.png" />
+        <!-- Preload do sprite da atendente virtual -->
+        <link rel="preload" as="image" href="img/athina-atlas.webp?v=5.0" />
         <!-- Tailwind CSS -->
         <script src="https://cdn.tailwindcss.com"></script>
         <!-- Google Fonts: Inter -->
@@ -19,7 +21,7 @@
             rel="stylesheet"
         />
         <!-- Estilos Customizados -->
-        <link rel="stylesheet" href="style.css?v=2.16" />
+        <link rel="stylesheet" href="style.css?v=2.29" />
         <style>
             #iconeAndroid,
             #iconeApple,
@@ -41,7 +43,7 @@
         <div class="w-full max-w-5xl mx-auto relative z-10">
             <!-- Barra superior: relógio/data, selo e seletor de plataforma -->
             <header
-                class="flex flex-col items-center sm:flex-row sm:items-center justify-end gap-3 mb-4 px-1"
+                class="flex flex-col items-center sm:flex-row sm:items-center justify-end gap-3 mb-4 px-1 lg:min-h-[144px]"
             >
                 <!-- Relógio, data e selo institucional -->
                 <div class="flex flex-wrap items-center gap-2 sm:ml-auto">
@@ -151,6 +153,49 @@
             </header>
 
             <main class="main-card relative rounded-3xl p-6 sm:p-8 lg:p-10 w-full z-10 transition-all duration-300">
+                <!-- Atendente virtual Athina, apoiada na borda do card -->
+                <div
+                    class="athina-mascot"
+                    id="athinaMascot"
+                    data-tom="saudacao"
+                    data-plataforma="android"
+                    role="group"
+                    aria-label="Atendente virtual Athina"
+                >
+                    <button
+                        type="button"
+                        id="athinaTrigger"
+                        class="athina-trigger"
+                        aria-label="Atendente virtual Athina — clique para uma dica"
+                        title="Athina • Clique para uma dica rápida"
+                    >
+                        <div class="athina-figure">
+                            <canvas
+                                id="athinaCanvas"
+                                class="athina-canvas"
+                                width="453"
+                                height="554"
+                                aria-hidden="true"
+                            ></canvas>
+                            <img
+                                class="athina-img athina-fallback"
+                                src="img/athina.webp?v=5.0"
+                                alt=""
+                                width="397"
+                                height="576"
+                                decoding="async"
+                            />
+                        </div>
+                    </button>
+                    <div class="athina-bubble visivel" id="athinaBubble" role="status" aria-live="polite">
+                        <span class="athina-status-dot" aria-hidden="true"></span>
+                        <span id="athinaFala">Oi! Vamos simular?</span>
+                        <span class="athina-ondas" aria-hidden="true">
+                            <i></i><i></i><i></i>
+                        </span>
+                    </div>
+                </div>
+
                 <!-- Conteúdo em duas colunas: simulação à esquerda, resumo à direita -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-0">
                 <!-- Coluna Esquerda: Simulação -->
@@ -498,15 +543,13 @@
                         >
                     </div>
 
-                    <!-- Total e 1º pagamento lado a lado -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <!-- 3. Total do Financiamento com Botão de Copiar -->
-                    <div class="card-info p-4 rounded-xl flex flex-col items-start gap-1.5">
-                        <span class="text-slate-500 text-xs font-semibold">Total do Financiamento:</span>
-                        <div class="flex items-center gap-2 w-full justify-between">
+                    <div class="card-info p-4 rounded-xl flex justify-between items-center gap-3">
+                        <span class="text-slate-500 text-sm font-semibold">Total do Financiamento:</span>
+                        <div class="flex items-center gap-1.5">
                             <span
                                 id="totalFinanciamento"
-                                class="font-bold text-slate-900 text-lg sm:text-xl inline-block shrink-0"
+                                class="font-bold text-slate-900 text-lg sm:text-xl inline-block shrink-0 tabular-nums"
                                 >R$ 0,00</span
                             >
                             <button
@@ -533,11 +576,35 @@
                         </div>
                     </div>
 
-                    <!-- 4. Data do 1º Pagamento -->
-                    <div class="card-info p-4 rounded-xl flex flex-col items-start gap-1.5">
-                        <span class="flex items-center gap-1.5 text-slate-500 text-xs font-semibold">
+                    <!-- 4. CPF do Cadastro Paymobi -->
+                    <div class="card-info p-4 rounded-xl">
+                        <label
+                            for="cpfInput"
+                            class="flex items-center justify-between gap-2 text-slate-500 text-sm font-semibold mb-1.5"
+                        >
+                            <span>CPF do Cadastro Paymobi:</span>
+                            <span class="text-[11px] font-medium text-slate-400">(opcional)</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="cpfInput"
+                            inputmode="numeric"
+                            maxlength="14"
+                            placeholder="000.000.000-00"
+                            autocomplete="off"
+                            aria-describedby="cpfError"
+                            class="custom-input w-full px-3.5 py-3 text-[15px] font-medium text-slate-800 rounded-xl"
+                        />
+                        <p id="cpfError" class="hidden text-[11px] font-semibold text-rose-600 mt-1.5">
+                            Informe um CPF válido.
+                        </p>
+                    </div>
+
+                    <!-- 5. Data do 1º Pagamento -->
+                    <div class="card-info p-4 rounded-xl flex justify-between items-center gap-3">
+                        <span class="flex items-center gap-2 text-slate-500 text-sm font-semibold">
                             <svg
-                                class="w-4 h-4 text-teal-600 shrink-0"
+                                class="w-5 h-5 text-teal-600 shrink-0"
                                 fill="none"
                                 stroke="currentColor"
                                 stroke-width="2"
@@ -559,22 +626,39 @@
                             >--/--/----</span
                         >
                     </div>
-                    </div>
                 </div>
 
-                <!-- Botão de Ação Auxiliar: Copiar Resumo em Vidro (Glass) -->
+                <!-- Botão de Ação Auxiliar: Copiar Resumo -->
                 <div class="mt-4">
-                    <div>
-                        <button
-                            id="copiarResumoBtn"
-                            type="button"
-                            class="btn-glass-resumo hidden group w-full py-3.5 px-5 mb-4 font-bold text-sm sm:text-base rounded-xl flex items-center justify-center gap-2.5 active:scale-[0.99] cursor-pointer"
+                    <button
+                        id="copiarResumoBtn"
+                        type="button"
+                        class="btn-glass-resumo hidden group w-full p-3.5 mb-3 rounded-xl flex items-center gap-3 text-left active:scale-[0.99] cursor-pointer"
+                    >
+                        <span class="btn-resumo-icon" aria-hidden="true">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
+                                ></path>
+                            </svg>
+                        </span>
+                        <span class="flex-1 min-w-0">
+                            <span class="block text-sm sm:text-base font-bold leading-tight">Copiar Resumo Completo</span>
+                            <span class="block text-[11px] font-medium text-teal-700/70 mt-0.5">Para colar no WhatsApp ou Paymobi</span>
+                        </span>
+                        <svg
+                            class="btn-resumo-arrow w-4 h-4 shrink-0 text-teal-700"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
                         >
-                            <span class="text-lg sm:text-xl group-hover:scale-110 transition-transform">📋</span>
-                            <span>Copiar Resumo Completo para Paymobi</span>
-                            <span class="text-base sm:text-lg group-hover:rotate-12 transition-transform">✨</span>
-                        </button>
-                    </div>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
 
                     <p class="result-note text-xs text-slate-500 text-center font-medium rounded-xl px-4 py-3">
                         Utilizar esses dados para preencher na hora do cadastro na Paymobi
@@ -787,7 +871,9 @@
             </div>
         </div>
 
+        <!-- Motor modular da atendente virtual Athina -->
+        <script src="athina.js?v=4.0" defer></script>
         <!-- Script Principal -->
-        <script src="script.js?v=2.5" defer></script>
+        <script src="script.js?v=2.8" defer></script>
     </body>
 </html>

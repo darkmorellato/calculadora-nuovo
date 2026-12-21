@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const precoCelularInput = document.getElementById('precoCelular');
     const entradaInput = document.getElementById('entrada');
     const taxaMesInput = document.getElementById('taxaMes');
+    const cpfInput = document.getElementById('cpfInput');
+    const cpfError = document.getElementById('cpfError');
     const numeroParcelasInput = document.getElementById('numeroParcelas');
     const seletorParcelasVisual = document.getElementById('seletorParcelasVisual');
     const parcelasResumo = document.getElementById('parcelasResumo');
@@ -20,6 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const pagamentoParcelaSpan = document.getElementById('pagamentoParcela');
     const totalFinanciamentoSpan = document.getElementById('totalFinanciamento');
     const primeiroPagamentoSpan = document.getElementById('primeiroPagamento');
+    const athinaBubble = document.getElementById('athinaBubble');
+    const athinaFala = document.getElementById('athinaFala');
 
     // Tabela de amortização
     const amortizationSection = document.getElementById('amortizationSection');
@@ -70,6 +74,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const adminBtnCopiarJson = document.getElementById('adminBtnCopiarJson');
     let plataformaSelecionada = 'Android';
     let entradaManualMaior = false;
+    let athinaFallbackTimer = null;
+    let athinaLembreteTimer = null;
+    let ultimaAssinaturaLembrada = '';
+    let ultimaAssinaturaCopiada = '';
 
     /** Limite de preço do aparelho aplicado somente na aba Apple */
     const LIMITE_PRECO_APPLE = 6000;
@@ -124,6 +132,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (entradaInput) {
             entradaInput.value = '';
         }
+        if (cpfInput) {
+            cpfInput.value = '';
+            cpfInput.classList.remove('input-error');
+            cpfInput.removeAttribute('aria-invalid');
+        }
+        if (cpfError) {
+            cpfError.classList.add('hidden');
+        }
         avisoLimitePrecoExibido = false;
         if (numeroParcelasInput) {
             numeroParcelasInput.selectedIndex = 0;
@@ -148,6 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (copiarResumoBtn) {
             copiarResumoBtn.classList.add('hidden');
         }
+        cancelarLembreteCopiaAthina();
     }
 
     /**
@@ -332,6 +349,20 @@ document.addEventListener('DOMContentLoaded', () => {
             // Ícone de informação: regra exclusiva da aba Apple
             definirVisibilidadeInfoPreco(true);
         }
+
+        if (window.Athina && typeof window.Athina.definirPlataforma === 'function') {
+            window.Athina.definirPlataforma(plataforma);
+        }
+        if (!isInitial) {
+            falarAthina(
+                plataforma === 'Apple' ? 'Aba Apple ativada!' : 'Aba Android ativada!',
+                {
+                    tom: plataforma === 'Apple' ? 'apple' : 'android',
+                    gesto: 'explicando',
+                    prioridade: 2
+                }
+            );
+        }
     }
 
     if (btnPlataformaAndroid) {
@@ -355,7 +386,15 @@ document.addEventListener('DOMContentLoaded', () => {
             : popoverInfoPreco.classList.contains('hidden');
 
         popoverInfoPreco.classList.toggle('hidden', !deveAbrir);
-        btnInfoPreco.setAttribute('aria-expanded', String(deveAbrir));
+        if (btnInfoPreco) btnInfoPreco.setAttribute('aria-expanded', String(deveAbrir));
+        if (deveAbrir) {
+            falarAthina('Regras Apple: teto R$ 6.000 e mín. 45%!', {
+                tom: 'info',
+                gesto: 'explicando',
+                prioridade: 2,
+                duracao: 3400
+            });
+        }
     }
 
     /**
@@ -938,6 +977,77 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
+     * Formata CPF no padrão 000.000.000-00
+     */
+    function formatarCPF(valor) {
+        const digits = String(valor || '').replace(/\D/g, '').slice(0, 11);
+        if (digits.length > 9) {
+            return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+        }
+        if (digits.length > 6) {
+            return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+        }
+        if (digits.length > 3) {
+            return `${digits.slice(0, 3)}.${digits.slice(3)}`;
+        }
+        return digits;
+    }
+
+    /**
+     * Valida CPF (11 dígitos, não repete e confere dígitos verificadores)
+     */
+    function validarCPF(cpf) {
+        const digits = String(cpf || '').replace(/\D/g, '');
+        if (digits.length !== 11 || /^(\d)\1{10}$/.test(digits)) return false;
+
+        let sum = 0;
+        for (let i = 0; i < 9; i++) sum += parseInt(digits[i], 10) * (10 - i);
+        let d1 = 11 - (sum % 11);
+        if (d1 >= 10) d1 = 0;
+        if (d1 !== parseInt(digits[9], 10)) return false;
+
+        sum = 0;
+        for (let i = 0; i < 10; i++) sum += parseInt(digits[i], 10) * (11 - i);
+        let d2 = 11 - (sum % 11);
+        if (d2 >= 10) d2 = 0;
+        return d2 === parseInt(digits[10], 10);
+    }
+
+    /**
+     * Valida o campo de CPF (vazio é permitido; preenchido precisa ser válido)
+     */
+    function validarCampoCPF(mostrarErro = true) {
+        if (!cpfInput) return true;
+        const valor = cpfInput.value.trim();
+        const valido = valor === '' || validarCPF(valor);
+        const exibirErro = mostrarErro && !valido;
+        if (cpfError) cpfError.classList.toggle('hidden', !exibirErro);
+        cpfInput.classList.toggle('input-error', exibirErro);
+        if (exibirErro) {
+            cpfInput.setAttribute('aria-invalid', 'true');
+        } else {
+            cpfInput.removeAttribute('aria-invalid');
+        }
+        return valido;
+    }
+
+    if (cpfInput) {
+        cpfInput.addEventListener('input', () => {
+            cpfInput.value = formatarCPF(cpfInput.value);
+            validarCampoCPF(false);
+        });
+        cpfInput.addEventListener('blur', () => {
+            if (!cpfInput.value.trim()) return;
+            const valido = validarCampoCPF(true);
+            falarAthina(valido ? 'CPF válido!' : 'Confere esse CPF?', {
+                tom: valido ? 'sucesso' : 'erro',
+                gesto: valido ? 'sucesso' : 'erro',
+                prioridade: 2
+            });
+        });
+    }
+
+    /**
      * Máscara monetária dinâmica em tempo real (R$ 0,00)
      */
     function applyCurrencyMask(input) {
@@ -978,6 +1088,12 @@ document.addEventListener('DOMContentLoaded', () => {
             precoCelularInput.value = `R$ ${formatNumber(LIMITE_PRECO_APPLE)}`;
             if (!avisoLimitePrecoExibido) {
                 avisoLimitePrecoExibido = true;
+                falarAthina(`Teto Apple ajustado p/ R$ ${formatNumber(LIMITE_PRECO_APPLE)}!`, {
+                    tom: 'atencao',
+                    gesto: 'atencao',
+                    prioridade: 3,
+                    duracao: 3600
+                });
                 showMessage(
                     `Na aba Apple, o preço do celular é limitado a R$ ${formatNumber(LIMITE_PRECO_APPLE)}. Ajustamos o valor para o máximo permitido.`,
                     'Limite de Preço Apple'
@@ -1065,8 +1181,16 @@ document.addEventListener('DOMContentLoaded', () => {
         entradaInput.addEventListener('blur', () => {
             // Android: entrada mínima do modelo escolhido (pode ser aumentada)
             if (plataformaSelecionada === 'Android') {
-                if (aplicarEntradaMinimaAndroid(true)) {
+                const ajustou = aplicarEntradaMinimaAndroid(true);
+                if (ajustou) {
                     calculateAmortization(false);
+                    falarAthina('Ajustei p/ entrada mínima!', {
+                        tom: 'atencao',
+                        gesto: 'atencao',
+                        prioridade: 2
+                    });
+                } else if (parseCurrency(entradaInput.value) > 0) {
+                    falarAthina('Entrada definida!', { tom: 'neutro', gesto: 'explicando', prioridade: 1 });
                 }
                 return;
             }
@@ -1075,10 +1199,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const preco = parseCurrency(precoCelularInput.value);
             if (preco > 0) {
-                if (aplicarEntradaMinimaApple(true)) {
+                const ajustou = aplicarEntradaMinimaApple(true);
+                if (ajustou) {
                     calculateAmortization(false);
+                    falarAthina('Entrada mínima Apple: 45%!', {
+                        tom: 'atencao',
+                        gesto: 'atencao',
+                        prioridade: 2
+                    });
+                } else if (parseCurrency(entradaInput.value) > 0) {
+                    falarAthina('Entrada definida!', { tom: 'neutro', gesto: 'explicando', prioridade: 1 });
                 }
             } else if (entradaInput.value && parseCurrency(entradaInput.value) > 0) {
+                falarAthina('Informe o preço primeiro!', {
+                    tom: 'atencao',
+                    gesto: 'atencao',
+                    prioridade: 2
+                });
                 showMessage(
                     'Por favor, informe primeiro o Preço do Celular para estipular a entrada mínima de 45%.',
                     'Preço Necessário'
@@ -1137,12 +1274,42 @@ document.addEventListener('DOMContentLoaded', () => {
         limparBtn.addEventListener('click', () => {
             limparFormularioEResultados();
             atualizarOpcoesParcelas();
+            falarAthina('Tudo limpo! Vamos de novo?', {
+                tom: 'saudacao',
+                gesto: 'saudacao',
+                prioridade: 2
+            });
             if (modeloCelularInput) modeloCelularInput.focus();
         });
     }
 
     if (calcularBtn) {
-        calcularBtn.addEventListener('click', () => calculateAmortization(true));
+        calcularBtn.addEventListener('click', () => {
+            calculateAmortization(true);
+            const temResultado =
+                ultimoCalculo && totalFinanciamentoSpan && totalFinanciamentoSpan.textContent.trim() !== 'R$ 0,00';
+            if (temResultado) {
+                falarAthina(
+                    `Ficou ${ultimoCalculo.prazoLabel} de R$ ${formatNumber(ultimoCalculo.valorParcela)}/mês!`,
+                    {
+                        tom: 'sucesso',
+                        gesto: 'sucesso',
+                        prioridade: 2,
+                        duracao: 4000
+                    }
+                );
+                if (window.Athina && pagamentoParcelaSpan) {
+                    window.Athina.olharPara(pagamentoParcelaSpan, 2.0);
+                }
+            } else {
+                const semPreco = !(parseCurrency(precoCelularInput ? precoCelularInput.value : '') > 0);
+                falarAthina(semPreco ? 'Faltou o preço do celular!' : 'Confira os dados da simulação!', {
+                    tom: 'atencao',
+                    gesto: 'atencao',
+                    prioridade: 2
+                });
+            }
+        });
     }
 
     /**
@@ -1221,6 +1388,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (copiarResumoBtn) {
             copiarResumoBtn.classList.add('hidden');
         }
+        cancelarLembreteCopiaAthina();
     }
 
     /**
@@ -1415,6 +1583,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (copiarResumoBtn) {
             copiarResumoBtn.classList.remove('hidden');
         }
+        agendarLembreteCopiaAthina();
     }
 
     /**
@@ -1461,10 +1630,22 @@ document.addEventListener('DOMContentLoaded', () => {
         copiarResumoBtn.addEventListener('click', async () => {
             if (!ultimoCalculo) return;
 
+            const cpfValor = cpfInput ? cpfInput.value.trim() : '';
+            if (!validarCampoCPF(true)) {
+                showMessage(
+                    'Informe um CPF válido ou deixe o campo vazio para copiar o resumo.',
+                    'CPF Inválido'
+                );
+                if (cpfInput) cpfInput.focus();
+                return;
+            }
+
             const now = new Date();
             const dataHora = `${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+            const dataPagamento = primeiroPagamentoSpan ? primeiroPagamentoSpan.textContent.trim() : '--/--/----';
             const iconeAparelho = ultimoCalculo.plataforma === 'Apple' ? '🍎' : '📱';
             const nomeAparelho = ultimoCalculo.modeloCelular || (ultimoCalculo.plataforma === 'Apple' ? 'iPhone' : 'Smartphone Android');
+            const cpfLinha = cpfValor ? `\n▫️ *CPF:* ${cpfValor}` : '';
 
             const textoResumo = 
 `🟢 *RESUMO DE FINANCIAMENTO • PAYMOBI* 🟢
@@ -1476,11 +1657,12 @@ ${iconeAparelho} *Aparelho:* ${nomeAparelho}
 📋 *DADOS DA NEGOCIAÇÃO:*
 ▫️ *Preço do Aparelho:* R$ ${formatNumber(ultimoCalculo.precoCelular)}
 ▫️ *Valor da Entrada:* R$ ${formatNumber(ultimoCalculo.entrada)}
-▫️ *Prazo Escolhido:* ${ultimoCalculo.prazoLabel}
+▫️ *Prazo Escolhido:* ${ultimoCalculo.prazoLabel}${cpfLinha}
 
 💳 *PLANO DE PAGAMENTO:*
 ▫️ *Parcela por Mês:* R$ ${formatNumber(ultimoCalculo.valorParcela)}
 ▫️ *Total do Financiamento:* R$ ${formatNumber(ultimoCalculo.totalPagamento)}
+▫️ *1º Pagamento:* ${dataPagamento}
 ━━━━━━━━━━━━━━━━━━━━━━━
 💰 *VALOR DA PARCELA MENSAL:*
 👉 *R$ ${formatNumber(ultimoCalculo.valorParcela)} / mês*
@@ -1489,11 +1671,23 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
 
             const copiado = await copyToClipboard(textoResumo);
             if (copiado) {
+                marcarSimulacaoCopiadaAthina();
+                falarAthina('Resumo copiado p/ Paymobi!', {
+                    tom: 'sucesso',
+                    gesto: 'sucesso',
+                    prioridade: 3
+                });
                 const originalContent = copiarResumoBtn.innerHTML;
                 copiarResumoBtn.innerHTML = `
-                    <span class="text-lg sm:text-xl">✅</span>
-                    <span class="font-bold">Resumo Copiado com Sucesso!</span>
-                    <span class="text-lg sm:text-xl">🎉</span>
+                    <span class="btn-resumo-icon sucesso" aria-hidden="true">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </span>
+                    <span class="flex-1 min-w-0 text-left">
+                        <span class="block text-sm sm:text-base font-bold leading-tight">Resumo Copiado!</span>
+                        <span class="block text-[11px] font-medium text-emerald-700/80 mt-0.5">Pronto para colar no WhatsApp ou Paymobi</span>
+                    </span>
                 `;
                 copiarResumoBtn.classList.add('copiado-sucesso');
 
@@ -1520,6 +1714,11 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
 
             const copiado = await copyToClipboard(textoTotal);
             if (copiado) {
+                falarAthina('Valor do total copiado!', {
+                    tom: 'sucesso',
+                    gesto: 'sucesso',
+                    prioridade: 2
+                });
                 const originalIcon = copiarTotalBtn.innerHTML;
                 copiarTotalBtn.innerHTML = `
                     <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1534,6 +1733,192 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
                 }, 1500);
             } else {
                 showMessage('Não foi possível copiar o valor.', 'Erro ao Copiar');
+            }
+        });
+    }
+
+    /**
+     * Integração com o motor modular Live2D da Athina (athina.js)
+     */
+    function saudacaoPorHorario() {
+        const hora = new Date().getHours();
+        if (hora >= 5 && hora < 12) return 'Bom dia! Vamos simular?';
+        if (hora >= 12 && hora < 18) return 'Boa tarde! Vamos simular?';
+        return 'Boa noite! Vamos simular?';
+    }
+
+    function encurtarModelo(nome) {
+        const limpo = String(nome || '').trim();
+        if (limpo.length <= 18) return limpo;
+        const partes = limpo.split(/\s+/);
+        let curto = partes[0] || limpo;
+        for (let i = 1; i < partes.length; i++) {
+            if ((`${curto} ${partes[i]}`).length <= 18) {
+                curto += ` ${partes[i]}`;
+            } else {
+                break;
+            }
+        }
+        return curto.length > 18 ? `${curto.slice(0, 17)}…` : curto;
+    }
+
+    function assinaturaSimulacaoAtual() {
+        if (!ultimoCalculo) return '';
+        return [
+            ultimoCalculo.plataforma,
+            ultimoCalculo.precoCelular.toFixed(2),
+            ultimoCalculo.entrada.toFixed(2),
+            ultimoCalculo.prazoLabel,
+            ultimoCalculo.valorParcela.toFixed(2)
+        ].join('|');
+    }
+
+    function cancelarLembreteCopiaAthina() {
+        clearTimeout(athinaLembreteTimer);
+        athinaLembreteTimer = null;
+    }
+
+    function marcarSimulacaoCopiadaAthina() {
+        ultimaAssinaturaCopiada = assinaturaSimulacaoAtual();
+        cancelarLembreteCopiaAthina();
+    }
+
+    function agendarLembreteCopiaAthina() {
+        cancelarLembreteCopiaAthina();
+        const sig = assinaturaSimulacaoAtual();
+        if (!sig || sig === ultimaAssinaturaCopiada || sig === ultimaAssinaturaLembrada) return;
+        athinaLembreteTimer = setTimeout(() => {
+            const atual = assinaturaSimulacaoAtual();
+            if (!atual || atual !== sig || atual === ultimaAssinaturaCopiada) return;
+            ultimaAssinaturaLembrada = atual;
+            falarAthina('Quer copiar o resumo pra Paymobi?', {
+                tom: 'info',
+                gesto: 'explicando',
+                prioridade: 0,
+                duracao: 4000
+            });
+            if (window.Athina && copiarResumoBtn) {
+                window.Athina.olharPara(copiarResumoBtn, 2.2);
+            }
+        }, 18000);
+    }
+
+    function falarAthina(texto, opcoes = {}) {
+        if (window.Athina && typeof window.Athina.falar === 'function') {
+            window.Athina.falar(texto, opcoes);
+            return;
+        }
+        if (!athinaBubble || !athinaFala) return;
+        const duracao = typeof opcoes.duracao === 'number' ? opcoes.duracao : 2600;
+        athinaFala.textContent = texto;
+        athinaBubble.classList.add('visivel');
+        clearTimeout(athinaFallbackTimer);
+        athinaFallbackTimer = setTimeout(() => athinaBubble.classList.remove('visivel'), duracao);
+    }
+
+    // Dicas contextuais com dados reais ao clicar na Athina
+    if (window.Athina && typeof window.Athina.definirContexto === 'function') {
+        window.Athina.definirContexto(() => {
+            const temResultado =
+                ultimoCalculo && totalFinanciamentoSpan && totalFinanciamentoSpan.textContent.trim() !== 'R$ 0,00';
+            if (temResultado) {
+                return {
+                    texto: `${ultimoCalculo.prazoLabel}: R$ ${formatNumber(ultimoCalculo.valorParcela)}/mês! Só copiar.`,
+                    tom: 'sucesso',
+                    gesto: 'sucesso'
+                };
+            }
+            if (plataformaSelecionada === 'Apple') {
+                return {
+                    texto: 'Apple: máx. R$ 6.000 e mín. 45%!',
+                    tom: 'info',
+                    gesto: 'explicando'
+                };
+            }
+            if (seletorModeloAndroid && !seletorModeloAndroid.value) {
+                return {
+                    texto: 'Escolha um modelo Android!',
+                    tom: 'android',
+                    gesto: 'explicando'
+                };
+            }
+            return {
+                texto: 'Preencha preço e entrada p/ simular!',
+                tom: 'saudacao',
+                gesto: 'saudacao'
+            };
+        });
+    }
+
+    // Acompanha com olhar real o campo em foco
+    [modeloCelularInput, seletorModeloAndroid, precoCelularInput, entradaInput, cpfInput].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('focus', () => {
+            if (window.Athina && typeof window.Athina.olharPara === 'function') {
+                window.Athina.olharPara(el, 2.0);
+            }
+        });
+    });
+
+    // Reação antecipada silenciosa ao passar o mouse nos botões principais
+    if (calcularBtn) {
+        calcularBtn.addEventListener('pointerenter', () => {
+            if (!window.Athina) return;
+            window.Athina.olharPara(calcularBtn, 1.2);
+            window.Athina.reagir('pronta', 'neutro');
+        });
+    }
+
+    if (copiarResumoBtn) {
+        copiarResumoBtn.addEventListener('pointerenter', () => {
+            if (!window.Athina) return;
+            window.Athina.olharPara(copiarResumoBtn, 1.4);
+            window.Athina.reagir('pronta', 'sucesso');
+            if (typeof window.Athina.brilharBroche === 'function') {
+                window.Athina.brilharBroche();
+            }
+        });
+    }
+
+    if (seletorModeloAndroid) {
+        seletorModeloAndroid.addEventListener('change', () => {
+            if (seletorModeloAndroid.value) {
+                const modeloOpt = seletorModeloAndroid.options[seletorModeloAndroid.selectedIndex];
+                const nomeCurto = encurtarModelo(modeloOpt ? modeloOpt.textContent : seletorModeloAndroid.value);
+                const temEntrada = parseCurrency(entradaInput ? entradaInput.value : '') > 0;
+                const msg = temEntrada
+                    ? `${nomeCurto}! Já puxei a entrada.`
+                    : `Boa escolha no ${nomeCurto}!`;
+                falarAthina(msg, { tom: 'sucesso', gesto: 'sucesso', prioridade: 1 });
+                if (window.Athina) window.Athina.olharPara(seletorModeloAndroid, 1.8);
+            }
+        });
+    }
+
+    if (precoCelularInput) {
+        precoCelularInput.addEventListener('blur', () => {
+            const preco = parseCurrency(precoCelularInput.value);
+            if (preco > 0) {
+                falarAthina(`Preço R$ ${formatNumber(preco)} anotado!`, {
+                    tom: 'neutro',
+                    gesto: 'explicando',
+                    prioridade: 1
+                });
+            }
+        });
+    }
+
+    if (numeroParcelasInput) {
+        numeroParcelasInput.addEventListener('change', () => {
+            const opt = numeroParcelasInput.options[numeroParcelasInput.selectedIndex];
+            if (opt) {
+                const msg = ultimoCalculo
+                    ? `${opt.textContent}: R$ ${formatNumber(ultimoCalculo.valorParcela)}/mês!`
+                    : `Prazo: ${opt.textContent}`;
+                falarAthina(msg, { tom: 'info', gesto: 'explicando', prioridade: 1 });
+                if (window.Athina && seletorParcelasVisual) {
+                    window.Athina.olharPara(seletorParcelasVisual, 1.8);
+                }
             }
         });
     }
@@ -1562,4 +1947,12 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
     }
     atualizarRelogio();
     setInterval(atualizarRelogio, 1000);
+
+    // Saudação inicial da Athina conforme o horário
+    falarAthina(saudacaoPorHorario(), {
+        tom: 'saudacao',
+        gesto: 'saudacao',
+        duracao: 4500,
+        prioridade: 1
+    });
 });

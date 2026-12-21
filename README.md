@@ -13,6 +13,11 @@ Aplicação web desenvolvida para uso interno de colaboradores, permitindo simul
 - **Layout em Duas Colunas:**
   - Barra superior com relógio/data ao vivo, selo institucional e seletor de plataforma.
   - Coluna esquerda para dados da simulação e coluna direita para o resumo financeiro, com divisor vertical e adaptação empilhada no mobile.
+- **Atendente virtual Athina (Canvas 2.5D):**
+  - Personagem 3D apoiada na borda do card com sprite atlas (`img/athina-atlas.webp`) e fallback em imagem única.
+  - Piscadas em quadros, lip-sync por sílabas, olhar que acompanha o campo em foco, gestos de cabeça, sobrancelhas, cabelo e mão articulada.
+  - Balão de fala reativo com mensagens contextuais sobre plataforma, modelo, preços, prazos, CPF, cálculo e cópia do resumo.
+  - Clique na personagem para receber uma dica rápida; modo compacto no mobile/tablet e respeito a `prefers-reduced-motion`.
 - **Botão Limpar Dados:** botão discreto no topo da simulação que limpa todos os campos e resultados, mantendo a plataforma selecionada.
 - **Data do 1º Pagamento:** exibida automaticamente abaixo do Total do Financiamento com base na data atual do sistema e na regra do Calendário Paymobi (dias 10, 20 ou 30), sem campo editável.
 - **Seletor Visual de Parcelas:** trilho com bolinhas coloridas e animadas por prazo (6 meses em azul, 9 meses em amarelo e 12 meses em verde).
@@ -36,10 +41,11 @@ Aplicação web desenvolvida para uso interno de colaboradores, permitindo simul
   - Requer um **Personal Access Token** do GitHub com permissão *Contents: Read and write*; ele é pedido uma única vez e fica salvo **somente no localStorage do navegador**, nunca no repositório.
   - Botão de contingência **"Copiar JSON atualizado"** para colar manualmente no GitHub caso a API falhe.
   - ⚠️ A senha de administrador fica no código-fonte (site estático não tem backend) — serve para evitar erro de mão, não como segurança real.
-- **Foco no Valor Mensal:** Apresenta de forma destacada o **Valor da Parcela a Pagar por Mês**, posicionado exatamente entre o valor de entrada e o total financiado.
+- **Foco no Valor Mensal:** Apresenta de forma destacada o **Valor da Parcela a Pagar por Mês**, com cards de Entrada, Total do Financiamento, CPF e 1º Pagamento.
+- **CPF do Cadastro Paymobi:** campo opcional com máscara `000.000.000-00` e validação completa dos dígitos verificadores; CPFs inválidos são bloqueados com aviso antes da cópia.
 - **Cópia Rápida Individual e Geral:**
   - Ícone de cópia direta ao lado do **Total do Financiamento**.
-  - Botão estilizado com emojis para copiar o **Resumo Completo** formatado no padrão profissional para WhatsApp ou Paymobi.
+  - Botão estilizado para copiar o **Resumo Completo** formatado no padrão profissional para WhatsApp ou Paymobi, incluindo a **data do 1º pagamento** e o **CPF** quando informado.
 - **Prazos Disponíveis:**
   - 6 meses (12 parcelas), 9 meses (18 parcelas), 12 meses (24 parcelas) — tanto no Android quanto na Apple
 - **Taxa Fixa Oculta:** Taxa fixa de **11,5% ao mês** para Android e Apple, configurada internamente sem poluir a visão do colaborador.
