@@ -10,12 +10,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const entradaInput = document.getElementById('entrada');
     const taxaMesInput = document.getElementById('taxaMes');
     const numeroParcelasInput = document.getElementById('numeroParcelas');
+    const seletorParcelasVisual = document.getElementById('seletorParcelasVisual');
+    const parcelasResumo = document.getElementById('parcelasResumo');
+    const limparBtn = document.getElementById('limparBtn');
     const calcularBtn = document.getElementById('calcularBtn');
 
     // Elementos de exibição
     const valorEntradaSpan = document.getElementById('valorEntrada');
     const pagamentoParcelaSpan = document.getElementById('pagamentoParcela');
     const totalFinanciamentoSpan = document.getElementById('totalFinanciamento');
+    const primeiroPagamentoSpan = document.getElementById('primeiroPagamento');
 
     // Tabela de amortização
     const amortizationSection = document.getElementById('amortizationSection');
@@ -147,6 +151,48 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
+     * Sincroniza os botões visuais de parcelas com o select oculto
+     */
+    function sincronizarSeletorParcelasVisual() {
+        if (!numeroParcelasInput) return;
+
+        if (parcelasResumo) {
+            const opt = numeroParcelasInput.options[numeroParcelasInput.selectedIndex];
+            parcelasResumo.textContent = opt ? opt.textContent : '';
+            parcelasResumo.dataset.valor = numeroParcelasInput.value;
+        }
+
+        if (!seletorParcelasVisual) return;
+        seletorParcelasVisual.querySelectorAll('.parcela-opcao').forEach((btn) => {
+            const ativo = btn.dataset.valor === numeroParcelasInput.value;
+            btn.classList.toggle('ativa', ativo);
+            btn.setAttribute('aria-pressed', String(ativo));
+        });
+    }
+
+    /**
+     * Monta os botões visuais de parcelas a partir das opções do select
+     */
+    function renderizarSeletorParcelasVisual() {
+        if (!seletorParcelasVisual || !numeroParcelasInput) return;
+        seletorParcelasVisual.innerHTML = '';
+        Array.from(numeroParcelasInput.options).forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'parcela-opcao';
+            btn.dataset.valor = opt.value;
+            btn.innerHTML = `<span class="parcela-ponto"></span><span>${opt.textContent}</span>`;
+            btn.addEventListener('click', () => {
+                numeroParcelasInput.value = opt.value;
+                numeroParcelasInput.dispatchEvent(new Event('change', { bubbles: true }));
+                sincronizarSeletorParcelasVisual();
+            });
+            seletorParcelasVisual.appendChild(btn);
+        });
+        sincronizarSeletorParcelasVisual();
+    }
+
+    /**
      * Atualiza as opções de parcelas conforme a plataforma selecionada
      */
     function atualizarOpcoesParcelas() {
@@ -160,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
             numeroParcelasInput.appendChild(option);
         });
         numeroParcelasInput.selectedIndex = 0;
+        renderizarSeletorParcelasVisual();
     }
 
     function setPlataforma(plataforma, isInitial = false) {
@@ -184,10 +231,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Android ACENDE (Verde vibrante com brilho)
             if (iconeAndroid) {
-                iconeAndroid.style.color = '#10b981';
-                iconeAndroid.style.filter = 'drop-shadow(0 0 8px rgba(16, 185, 129, 0.85))';
-                iconeAndroid.style.opacity = '1';
-                iconeAndroid.style.transform = 'scale(1.15)';
+                iconeAndroid.classList.remove('icon-android-inactive');
+                iconeAndroid.classList.add('icon-android-active');
             }
             if (labelAndroid) {
                 labelAndroid.style.color = '#047857';
@@ -197,10 +242,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Apple APAGA (Cinza fraco apagado)
             if (iconeApple) {
-                iconeApple.style.color = '#64748b';
-                iconeApple.style.filter = 'none';
-                iconeApple.style.opacity = '0.45';
-                iconeApple.style.transform = 'scale(0.92)';
+                iconeApple.classList.remove('icon-apple-active');
+                iconeApple.classList.add('icon-apple-inactive');
             }
             if (labelApple) {
                 labelApple.style.color = '#64748b';
@@ -242,10 +285,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Apple ACENDE (Preto intenso com profundidade)
             if (iconeApple) {
-                iconeApple.style.color = '#000000';
-                iconeApple.style.filter = 'drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45))';
-                iconeApple.style.opacity = '1';
-                iconeApple.style.transform = 'scale(1.15)';
+                iconeApple.classList.remove('icon-apple-inactive');
+                iconeApple.classList.add('icon-apple-active');
             }
             if (labelApple) {
                 labelApple.style.color = '#000000';
@@ -255,10 +296,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Android APAGA (Cinza fraco apagado)
             if (iconeAndroid) {
-                iconeAndroid.style.color = '#64748b';
-                iconeAndroid.style.filter = 'none';
-                iconeAndroid.style.opacity = '0.45';
-                iconeAndroid.style.transform = 'scale(0.92)';
+                iconeAndroid.classList.remove('icon-android-active');
+                iconeAndroid.classList.add('icon-android-inactive');
             }
             if (labelAndroid) {
                 labelAndroid.style.color = '#64748b';
@@ -843,6 +882,62 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
+     * Formata uma data para o padrão brasileiro (dd/mm/aaaa)
+     */
+    function formatDateBR(date) {
+        const d = String(date.getDate()).padStart(2, '0');
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const y = date.getFullYear();
+        return `${d}/${m}/${y}`;
+    }
+
+    /**
+     * Regra de negócio do Calendário Paymobi:
+     * - Dias 1 a 10  -> dia 30 no mesmo mês (se o mês tiver 30 dias)
+     * - Dias 11 a 20 -> dia 10 no mês seguinte
+     * - Dias 21 a 31 -> dia 20 no mês seguinte
+     */
+    function calcularPrimeiroPagamento(dataCompra) {
+        if (!dataCompra) return null;
+
+        const day = dataCompra.getDate();
+        let month = dataCompra.getMonth();
+        let year = dataCompra.getFullYear();
+        let payDay;
+
+        if (day >= 1 && day <= 10) {
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            if (daysInMonth < 30) return null;
+            payDay = 30;
+        } else if (day >= 11 && day <= 20) {
+            payDay = 10;
+            month += 1;
+        } else {
+            payDay = 20;
+            month += 1;
+        }
+
+        if (month > 11) {
+            month = 0;
+            year += 1;
+        }
+
+        return new Date(year, month, payDay);
+    }
+
+    /**
+     * Atualiza a exibição da data do 1º pagamento com base na data atual
+     */
+    function atualizarPrimeiroPagamento() {
+        if (!primeiroPagamentoSpan) return;
+
+        const hoje = new Date();
+        const dataCompra = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+        const pagamento = calcularPrimeiroPagamento(dataCompra);
+        primeiroPagamentoSpan.textContent = pagamento ? formatDateBR(pagamento) : '--/--/----';
+    }
+
+    /**
      * Máscara monetária dinâmica em tempo real (R$ 0,00)
      */
     function applyCurrencyMask(input) {
@@ -1037,6 +1132,14 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     });
+
+    if (limparBtn) {
+        limparBtn.addEventListener('click', () => {
+            limparFormularioEResultados();
+            atualizarOpcoesParcelas();
+            if (modeloCelularInput) modeloCelularInput.focus();
+        });
+    }
 
     if (calcularBtn) {
         calcularBtn.addEventListener('click', () => calculateAmortization(true));
@@ -1318,7 +1421,10 @@ document.addEventListener('DOMContentLoaded', () => {
      * Recálculo automático em tempo real ao selecionar parcelas
      */
     if (numeroParcelasInput) {
-        numeroParcelasInput.addEventListener('change', () => calculateAmortization(false));
+        numeroParcelasInput.addEventListener('change', () => {
+            sincronizarSeletorParcelasVisual();
+            calculateAmortization(false);
+        });
         numeroParcelasInput.addEventListener('input', () => calculateAmortization(false));
     }
 
@@ -1431,4 +1537,29 @@ _Calculadora Nuovo • Gestão de Vendas_ ✨`;
             }
         });
     }
+
+    /**
+     * Relógio e data ao vivo no cabeçalho
+     */
+    const relogioDataHora = document.getElementById('relogioDataHora');
+    let ultimaDataRelogio = '';
+    function atualizarRelogio() {
+        if (!relogioDataHora) return;
+        const agora = new Date();
+        const data = agora.toLocaleDateString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        });
+        const hora = agora.toLocaleTimeString('pt-BR', { hour12: false });
+        relogioDataHora.textContent = `${data} • ${hora}`;
+
+        // Mantém o 1º pagamento sincronizado caso o dia vire com a página aberta
+        if (data !== ultimaDataRelogio) {
+            ultimaDataRelogio = data;
+            atualizarPrimeiroPagamento();
+        }
+    }
+    atualizarRelogio();
+    setInterval(atualizarRelogio, 1000);
 });

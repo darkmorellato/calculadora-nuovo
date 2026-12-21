@@ -8,7 +8,14 @@ Aplicação web desenvolvida para uso interno de colaboradores, permitindo simul
 
 - **Seleção de Plataforma (Android / Apple):** 
   - Botões no cabeçalho com caixa deslizante em **vidro autêntico (glass sem fundo sólido)** e ícones com efeito de iluminação ativa (verde brilhante para Android e preto profundo para Apple).
+  - **Animações exclusivas:** na aba Android os olhos do ícone se movem; na aba Apple o ícone faz um pulinho suave.
   - **Limpeza Automática:** Ao alternar entre Android e Apple, todos os dados preenchidos e resultados são limpos automaticamente para evitar inconsistências.
+- **Layout em Duas Colunas:**
+  - Barra superior com relógio/data ao vivo, selo institucional e seletor de plataforma.
+  - Coluna esquerda para dados da simulação e coluna direita para o resumo financeiro, com divisor vertical e adaptação empilhada no mobile.
+- **Botão Limpar Dados:** botão discreto no topo da simulação que limpa todos os campos e resultados, mantendo a plataforma selecionada.
+- **Data do 1º Pagamento:** exibida automaticamente abaixo do Total do Financiamento com base na data atual do sistema e na regra do Calendário Paymobi (dias 10, 20 ou 30), sem campo editável.
+- **Seletor Visual de Parcelas:** trilho com bolinhas coloridas e animadas por prazo (6 meses em azul, 9 meses em amarelo e 12 meses em verde).
 - **Regra de Entrada Mínima da Apple (45%):** 
   - Na seleção Apple, o preço do celular estipula a entrada mínima de 45%, preenchendo automaticamente o campo de entrada.
   - Não é permitido definir uma entrada inferior a 45%, mas entradas maiores são aceitas caso o cliente deseje.
